@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { CHYB_ZA_SEBOU, MAX_SMAZANYCH, spustitBeh, uklidit, uvolnit } from '../src/hlidac/beh';
 import { jeCasBehu } from '../src/hlidac/rozvrh';
 import type { Krok, Prostredi, Zprava } from '../src/hlidac/typy';
-import { overitShrnuti } from '../src/hlidac/shrnuti';
+import { overitShrnuti, vytvoritShrnuti } from '../src/hlidac/shrnuti';
 import { poslatTelegram, sestavitNovinky, sestavitUpozorneni } from '../src/hlidac/upozorneni';
 import { odkazyDesky, odkazyRss } from '../src/hlidac/pruzkum';
 import { vytvorIndexCloudflare } from '../src/lib/odpovedi/cloudflare';
@@ -438,8 +438,8 @@ describe('zprávy o novinkách', () => {
     expect(overitShrnuti('Rozpočtové opatření Mikroregionu Jizera na opravy cest.', zdroj)).not.toBeNull();
     expect(overitShrnuti('Žádost o informace k ohňostroji dne 27. 11. 2026.', 'Ohňostroj konaný dne 27.112026.')).not.toBeNull();
     expect(overitShrnuti('Žádost o informace k ohňostroji dne 28. 11. 2026.', 'Ohňostroj konaný dne 27.112026.')).toBeNull();
-    for (const spatne of ['Oprava chodníku za 2 000 000 Kč.', 'Žádost Jana Nováka o opravu chodníku.', 'Jan Novák žádá o opravu chodníku.', 'Žádost pana starosty o opravu.',
-      'Oprava chodníku u domu čp. 1250.', 'Více na www.example.com k opravě.', 'NEVIM', 'NEVIM, z textu to nejde poznat.', 'x'.repeat(171)]) expect(overitShrnuti(spatne, zdroj), spatne).toBeNull();
+    for (const spatne of ['Oprava chodníku za 2 000 000 Kč.', 'Žádost Jana Nováka o opravu chodníku.', 'Jan Novák žádá o opravu chodníku.', 'Žádost pana starosty o opravu.', 'Rada schválila platový výměr za 1 250 000 Kč.',
+      'Oprava chodníku u domu čp. 1250.', 'Více na www.example.com k opravě.', 'NEVIM', 'NEVIM, z textu to nejde poznat.', 'x'.repeat(281)]) expect(overitShrnuti(spatne, zdroj), spatne).toBeNull();
   });
 
   it('neodeslanou zprávu pošle při dalším běhu', async () => {
@@ -452,6 +452,27 @@ describe('zprávy o novinkách', () => {
     p.upozornit = poslat;
     await beh();
     expect(novinky()).toHaveLength(1);
+  });
+
+  it('odpověď dá hned pod žádost se stejným číslem jednacím', () => {
+    const n = (nazev: string) => ({ url: `${WEB}/${nazev.length}/`, typ: 'uredni-deska' as const, nazev });
+    const { text, odkazy } = sestavitNovinky([n('Odpověď na žádost, čj. 1869/2026/OU/60.1'), n('Záměr obce čj. 1782/2026/OU/254'), n('Žádost o informace, čj. 1869/2026/OU/60.1')])!;
+    expect(text.split('\n').filter((r) => !r.includes('Otevřít'))).toEqual(['Úřední deska', '• Žádost o informace, čj. 1869/2026/OU/60.1', '• Odpověď na žádost, čj. 1869/2026/OU/60.1', '  Patří k žádosti výše.', '• Záměr obce čj. 1782/2026/OU/254']);
+    expect(odkazy!.every((o) => text.slice(o.od, o.od + o.delka) === 'Otevřít na webu obce')).toBe(true);
+  });
+
+  it('po odmítnutí dá modelu jeden druhý pokus', async () => {
+    const odpovedi = ['Žádost Jana Nováka o opravu.', 'Žádost o opravu chodníku.', 'navíc'];
+    const vstup = { nazev: 'Žádost', datum: null, text: 'Oprava chodníku' };
+    expect(await vytvoritShrnuti(async () => odpovedi.shift()!, vstup)).toBe('Žádost o opravu chodníku.');
+    expect(odpovedi).toEqual(['navíc']);
+    expect(await vytvoritShrnuti(async () => 'NEVIM', vstup)).toBeNull();
+  });
+
+  it('shrnutí s parcelou a kategorií z textu projde', () => {
+    const zdroj = 'Byla použita pyrotechnika kategorie F2. Odpal byl z pozemku parc. č. 472/70 ve vlastnictví obce.';
+    expect(overitShrnuti('Ohňostroj byl kategorie F2 a odpálil se z obecního pozemku parc. č. 472/70.', zdroj)).not.toBeNull();
+    expect(overitShrnuti('Ohňostroj byl kategorie F3 a odpálil se z obecního pozemku parc. č. 472/70.', zdroj)).toBeNull();
   });
 
   it('dlouhý seznam zkrátí a řekne kolik chybí', () => {

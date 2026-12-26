@@ -5,7 +5,7 @@ import { zpracovatNezavisle, zpracovatUvod } from './prehledy';
 import { MAX_POKUSU, prozkoumat, type Pruzkum, type Ukol } from './pruzkum';
 import type { Krok, Prostredi, TypZdroje } from './typy';
 import { prikazZdroje } from './uloziste';
-import { overitShrnuti, textPolozky, zpravyShrnuti } from './shrnuti';
+import { textPolozky, vytvoritShrnuti } from './shrnuti';
 import { sestavitNovinky, sestavitUpozorneni, type Novinka, type Udalosti } from './upozorneni';
 import { overitZmizele, zpracovatClanek, zpracovatEobec, zpracovatPrilohu } from './zpracovani';
 
@@ -184,11 +184,10 @@ async function keShrnuti(p: Prostredi) {
 async function shrnout(p: Prostredi, { url, nazev, datum }: { url: string; nazev: string; datum: string | null }) {
   let casovac: ReturnType<typeof setTimeout> | undefined;
   try {
-    const zdroj = await textPolozky(p.db, url);
-    if (!zdroj) return;
+    const text = await textPolozky(p.db, url);
+    if (!text) return;
     const limit = new Promise<never>((_, zamitnout) => { casovac = setTimeout(() => zamitnout(new Error('model neodpověděl včas')), LIMIT_SHRNUTI_MS); });
-    // Rok zveřejnění platí jako doložený: ve skenu bývá zkomolený.
-    const shrnuti = overitShrnuti(await Promise.race([p.generovat(zpravyShrnuti(nazev, zdroj)), limit]), `${nazev}\n${datum?.slice(0, 4) ?? ''}\n${zdroj}`);
+    const shrnuti = await Promise.race([vytvoritShrnuti((z) => p.generovat(z), { nazev, datum, text }), limit]);
     if (shrnuti) await p.db.prepare('UPDATE polozka_feedu SET shrnuti = ?2 WHERE url = ?1').bind(url, shrnuti).run();
   } catch (chyba) {
     console.error('Shrnutí se nepovedlo:', hlaska(chyba));

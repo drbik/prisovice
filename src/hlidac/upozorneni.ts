@@ -33,6 +33,26 @@ const SKUPINY: [TypPolozkyFeedu, string][] = [
   ['rozhlas', 'Rozhlas'], ['aktualita', 'Aktuality'], ['uredni-deska', 'Úřední deska'], ['rada', 'Zápisy rady'],
   ['zastupitelstvo', 'Zápisy zastupitelstva'], ['stranka', 'Stránky'], ['dokument', 'Dokumenty'],
 ];
+// Číslo jednací spojuje žádost s odpovědí: „čj. 1869/2026/OU/60.1“.
+const cisloJednaci = (nazev: string) => /(?<!\p{L})č\.?\s?j\.?:?\s*(\d+\/\d{4}[\p{L}\d/.]*)/iu.exec(nazev)?.[1].replace(/\.$/, '').toUpperCase() ?? null;
+
+// Položky se stejným číslem jednacím dá pod sebe, žádost první. Ostatní pořadí nemění.
+function seradit(novinky: Novinka[]): (Novinka & { kZadosti?: boolean })[] {
+  const vysledek: (Novinka & { kZadosti?: boolean })[] = [];
+  const hotove = new Set<Novinka>();
+  for (const n of novinky) {
+    if (hotove.has(n)) continue;
+    const cj = cisloJednaci(n.nazev);
+    const skupina = cj ? novinky.filter((x) => cisloJednaci(x.nazev) === cj) : [n];
+    const zadosti = skupina.filter((x) => /^\s*žádost/i.test(x.nazev));
+    for (const x of [...zadosti, ...skupina.filter((y) => !zadosti.includes(y))]) {
+      hotove.add(x);
+      vysledek.push({ ...x, kZadosti: zadosti.length > 0 && /^\s*odpověď/i.test(x.nazev) });
+    }
+  }
+  return vysledek;
+}
+
 // Telegram dovolí 4096 znaků. Rezerva je na nadpis a závěrečný řádek.
 const MAX_ZNAKU_NOVINEK = 3700;
 // Telegram bere nejvýš 100 odkazů v jedné zprávě.
@@ -45,9 +65,9 @@ export function sestavitNovinky(novinky: Novinka[]): Zprava | null {
   let text = '';
   const odkazy: OdkazVTextu[] = [];
   vypis: for (const [typ, nadpis] of SKUPINY) {
-    for (const [i, n] of novinky.filter((x) => x.typ === typ).entries()) {
+    for (const [i, n] of seradit(novinky.filter((x) => x.typ === typ)).entries()) {
       const nazev = n.nazev.length > 200 ? `${n.nazev.slice(0, 199)}…` : n.nazev;
-      const radek = `${i ? '' : `${text ? '\n' : ''}${nadpis}\n`}• ${nazev}\n${n.shrnuti ? `  O čem to je (automaticky): ${n.shrnuti}\n` : ''}  `;
+      const radek = `${i ? '' : `${text ? '\n' : ''}${nadpis}\n`}• ${nazev}\n${n.kZadosti ? '  Patří k žádosti výše.\n' : ''}${n.shrnuti ? `  O čem to je (automaticky): ${n.shrnuti}\n` : ''}  `;
       if (odkazy.length === MAX_NOVINEK || text.length + radek.length + TEXT_ODKAZU.length > MAX_ZNAKU_NOVINEK) break vypis;
       text += radek;
       odkazy.push({ od: text.length, delka: TEXT_ODKAZU.length, url: n.url });

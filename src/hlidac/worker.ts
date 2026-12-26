@@ -43,7 +43,7 @@ function vytvorProstredi(env: Vazby): Prostredi {
       const vysledek = await env.AI.toMarkdown({ name: nazev, blob: new Blob([data as Uint8Array<ArrayBuffer>]) });
       return vysledek.format === 'markdown' && vysledek.data ? vysledek.data : null;
     },
-    generovat: async (zpravy) => (falesne ? '' : ai.generovat(zpravy, { maxTokenu: 200 })),
+    generovat: async (zpravy) => (falesne ? '' : ai.generovat(zpravy, { maxTokenu: 300 })),
     async upozornit(zprava) {
       // V textu adresy nejsou, do logu se proto píší zvlášť.
       console.warn([zprava.predmet, zprava.text, ...(zprava.odkazy ?? []).map((o) => o.url)].join('\n'));

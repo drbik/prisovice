@@ -10,6 +10,8 @@
 
 ## Deník
 
+- 26. 12. 2026 · Shrnutí novinek zpřesněno podle Tomáše: až dvě věty, u žádosti na co se kdo ptá, u odpovědi co obec odpověděla, obě pod sebou podle čísla jednacího. Kontrola nově zahazuje i platy a model má druhý pokus. Zkouška na 32 skutečných položkách: shrnutí má 26 z 28, které mají text. Nenasazeno, čeká na souhlas s migracemi 0005 a 0006.
+
 - 26. 12. 2026 · Na přání Tomáše zpráva o novinkách jednou větou řekne, o čem dokument je (`src/hlidac/shrnuti.ts`, migrace `0006_shrnuti_novinek.sql`). Zkouška na 32 skutečných položkách od 1. 10. 2026 (jen čtení ostré D1): použitelná věta u 25, bez textu 4, zahozené kontrolou 3. Nenasazeno. Verze bez shrnutí je commit 88a0c8e. Veřejný kanál by před zveřejněním shrnutí potřeboval přísnější kontrolu osobních údajů.
 
 - 26. 12. 2026 · Bot @PrisoviceBot založen, tajné hodnoty jsou ve Workeru a zkušební zpráva dorazila (potvrdil Tomáš). Na jeho přání doplněna zpráva o nových položkách hned po kontrole, migrace `0005_ohlasene_novinky.sql`. Místně ověřeno (324 testů), nenasazeno.

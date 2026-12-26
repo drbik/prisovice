@@ -26,7 +26,7 @@ import type { NalezenyUsek } from '../src/lib/odpovedi/typy';
 import { hlavickaUseku } from '../src/lib/odpovedi/zdroje';
 import type { VysledekDotazu } from '../src/lib/odpovedi/zpracovani';
 
-const PUVOD = 'https://nezavisli-prisovice.cz';
+const PUVOD = 'https://prisovice.drbik.cz';
 const KLIC = 'testovaci-klic';
 
 const PODKLAD: PodkladPrevypraveni = {
@@ -166,7 +166,7 @@ function sestavitApi(moznosti: Parameters<typeof vytvorFalesneAi>[0] = {}, klic:
 }
 
 function zadost(cesta: string, telo: unknown, hlavicky: Record<string, string> = {}) {
-  return new Request(`${PUVOD}/ucho/api${cesta}`, {
+  return new Request(`${PUVOD}/api${cesta}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: PUVOD, 'cf-connecting-ip': '192.0.2.1', ...hlavicky },
     body: JSON.stringify(telo),

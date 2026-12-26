@@ -2,7 +2,7 @@
 
 Aplikace pro hlasové podněty a dotazy občanů Příšovic, nadstavba webu nezavisli-prisovice.cz. Vstupem je grafika ucha na tomto webu. Namluvený vzkaz převede AI do spisovné češtiny a přiřadí ho k tématu. Odpověď hledá nejdřív na webu obce, jinak odpoví zastupitel.
 
-Zkušební provoz běží na https://nezavisli-prisovice.cz/ucho (stav k 13. 11. 2026). Ucho přepíše a upraví vzkaz, na dotaz odpoví z webu obce s citací a potvrzené vzkazy ukazuje ve feedu. Jde přidat na plochu telefonu jako aplikace. Přihlášení, Telegram, fronta správce a hlasování zatím nejsou. Co je hotové a co zbývá, je v plánu MVP.
+Zkušební provoz běží na https://prisovice.drbik.cz (adresa od 26. 12. 2026). Ucho přepíše a upraví vzkaz, na dotaz odpoví z webu obce s citací a potvrzené vzkazy ukazuje ve feedu. Jde přidat na plochu telefonu jako aplikace. Přihlášení, Telegram, fronta správce a hlasování zatím nejsou. Co je hotové a co zbývá, je v plánu MVP.
 
 - [PRD](docs/PRD.md) – co aplikace má umět
 - [Plán MVP](docs/plan-mvp.md) – MVP rozdělené na postupné kroky, stav a co zbývá

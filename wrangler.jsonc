@@ -8,11 +8,9 @@
 	// Testuje se na ostré adrese, bez neveřejných náhledů (rozhodnuto 6. 11. 2026).
 	"workers_dev": false,
 	"preview_urls": false,
-	// Route má na stejném hostname přednost před Custom Domain webu.
-	// Dva přesné vzory místo /ucho*, aby Worker ucha nezachytil cizí cesty, třeba /uchopit.
+	// Ucho má vlastní subdoménu a běží v jejím kořeni (Tomáš 26. 12. 2026).
 	"routes": [
-		{ "pattern": "nezavisli-prisovice.cz/ucho", "zone_name": "nezavisli-prisovice.cz" },
-		{ "pattern": "nezavisli-prisovice.cz/ucho/*", "zone_name": "nezavisli-prisovice.cz" }
+		{ "pattern": "prisovice.drbik.cz", "custom_domain": true }
 	],
 	"assets": {
 		"directory": "./dist",

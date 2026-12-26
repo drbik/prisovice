@@ -1,0 +1,257 @@
+---
+// Tlampač přenesený z webu Nezávislých (Tomáš 26. 12. 2026). Nové příspěvky patří do src/content/tlampac.
+import type { MarkdownInstance } from 'astro';
+import projekty from '../lib/tlampac/projekty';
+import { focusShape } from '../lib/tlampac/mapa';
+import Mapa from './Mapa.astro';
+
+type Hlavicka = { title: string; date: string; project?: string };
+const soubory = import.meta.glob<MarkdownInstance<Hlavicka>>('../content/tlampac/*.md', { eager: true });
+const dateFormat = new Intl.DateTimeFormat('cs-CZ', { dateStyle: 'long', timeZone: 'UTC' });
+const posts = Object.entries(soubory).map(([cesta, soubor]) => {
+  const id = cesta.split('/').pop()!.replace(/\.md$/, '');
+  const { title, date, project: slug } = soubor.frontmatter;
+  const project = slug ? projekty[slug] : undefined;
+  if (slug && !project) throw new Error(`Tlampač: příspěvek „${id}“ odkazuje na projekt bez místa na mapě.`);
+  return { id, title, date, displayDate: dateFormat.format(new Date(date)), project, Content: soubor.Content };
+}).sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+const byYear = Map.groupBy(posts, ({ date }) => date.slice(0, 4));
+const mapProjects = new Map(posts.flatMap(({ project }) => project ? [[project.id, project] as const] : []));
+const description = 'Zprávy o projektech a dění v Příšovicích';
+---
+
+  <div class="tlampac">
+    <Mapa projects={[...mapProjects.values()]} />
+    <div class="tlampac__feed" id="tlampac-feed">
+      <div class="tlampac__resizer" role="separator" aria-orientation="vertical" aria-controls="tlampac-feed"
+        aria-label="Šířka panelu se zprávami" tabindex="0" title="Tažením změníte šířku panelu, dvojklikem vrátíte výchozí."></div>
+      <header class="tlampac__header">
+        <a href="https://nezavisli-prisovice.cz/">← Web Nezávislých pro Příšovice</a>
+        <h1>Tlampač</h1>
+        <p>{description}</p>
+      </header>
+
+      {posts.length === 0 && <p>Příspěvky tu přibudou po zveřejnění.</p>}
+      {Array.from(byYear, ([year, yearPosts]) => (
+        <section class="tlampac__year" aria-labelledby={`rok-${year}`}>
+          <h2 id={`rok-${year}`}>{year}</h2>
+          {yearPosts.map(({ id, title, date, displayDate, project, Content }) => (
+            <article id={`prispevek-${id}`} aria-labelledby={`titulek-${id}`} tabindex="0" data-tlampac-post
+              data-project={project?.id} data-focus-shape={project && focusShape(project.map, project.slug)}>
+              <time datetime={date}>{displayDate}</time>
+              <h3 id={`titulek-${id}`}>{title}</h3>
+              <div class="tlampac__text"><Content /></div>
+              <footer>
+                {project && <a href={`https://nezavisli-prisovice.cz/#${project.id}`}>Karta projektu</a>}
+                <a href={`#prispevek-${id}`} aria-label={`Odkaz na příspěvek ${title}`}>Odkaz na příspěvek</a>
+              </footer>
+            </article>
+          ))}
+        </section>
+      ))}
+    </div>
+  </div>
+
+<script>
+  import { createMapFocus, updateMapViewport } from '../lib/tlampac/mapa';
+
+  const container = document.querySelector<HTMLElement>('.tlampac');
+  const stage = container?.querySelector<HTMLElement>('.map-stage') ?? null;
+  const feed = container?.querySelector<HTMLElement>('.tlampac__feed');
+  const header = feed?.querySelector<HTMLElement>('.tlampac__header');
+  const panel = container?.closest<HTMLElement>('.obrazovka');
+  const posts = [...document.querySelectorAll<HTMLElement>('[data-tlampac-post]')];
+  const mobile = window.matchMedia('(max-width: 760px)');
+  const setMapFocus = createMapFocus(stage);
+  let activePost: HTMLElement | undefined;
+  let frame = 0;
+
+  // Desktop-only feed width; CSS clamps the stored value to 360 px … 60vw.
+  const resizer = feed?.querySelector<HTMLElement>('.tlampac__resizer');
+  const desktop = window.matchMedia('(min-width: 1200px)');
+  const widthKey = 'tlampacWidth';
+  const minFeedWidth = 360;
+  const maxFeedWidth = () => Math.round(window.innerWidth * 0.6);
+  const clampFeedWidth = (width: number) => Math.round(Math.min(Math.max(width, minFeedWidth), maxFeedWidth()));
+
+  function syncResizer() {
+    if (!feed || !resizer) return;
+    resizer.setAttribute('aria-valuemin', String(minFeedWidth));
+    resizer.setAttribute('aria-valuemax', String(maxFeedWidth()));
+    resizer.setAttribute('aria-valuenow', String(Math.round(feed.getBoundingClientRect().width)));
+  }
+
+  function setFeedWidth(width: number | null, store = false) {
+    if (!feed) return;
+    if (width) feed.style.setProperty('--tlampac-feed-width', `${width}px`);
+    else feed.style.removeProperty('--tlampac-feed-width');
+    syncResizer();
+    scheduleUpdate();
+    if (!store) return;
+    try {
+      if (width) localStorage.setItem(widthKey, String(width));
+      else localStorage.removeItem(widthKey);
+    } catch {}
+  }
+
+  if (feed && resizer && container) {
+    let storedWidth = 0;
+    try { storedWidth = Number(localStorage.getItem(widthKey)) || 0; } catch {}
+    if (storedWidth > 0) feed.style.setProperty('--tlampac-feed-width', `${storedWidth}px`);
+    feed.dataset.resizable = '';
+    syncResizer();
+    window.addEventListener('resize', syncResizer);
+
+    resizer.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || !desktop.matches) return;
+      event.preventDefault();
+      resizer.setPointerCapture(event.pointerId);
+      const startX = event.clientX;
+      const startWidth = feed.getBoundingClientRect().width;
+      let moved = false;
+      container.dataset.resizing = '';
+      const move = (moveEvent: PointerEvent) => {
+        moved = true;
+        setFeedWidth(clampFeedWidth(startWidth + moveEvent.clientX - startX));
+      };
+      resizer.addEventListener('pointermove', move);
+      resizer.addEventListener('lostpointercapture', () => {
+        resizer.removeEventListener('pointermove', move);
+        delete container.dataset.resizing;
+        if (moved) setFeedWidth(clampFeedWidth(feed.getBoundingClientRect().width), true);
+      }, { once: true });
+    });
+    resizer.addEventListener('dblclick', () => setFeedWidth(null, true));
+    resizer.addEventListener('keydown', (event) => {
+      const width = feed.getBoundingClientRect().width;
+      const step = event.shiftKey ? 80 : 24;
+      const targets: Record<string, number> = { ArrowLeft: width - step, ArrowRight: width + step, Home: minFeedWidth, End: maxFeedWidth() };
+      if (!(event.key in targets)) return;
+      event.preventDefault();
+      setFeedWidth(clampFeedWidth(targets[event.key]), true);
+    });
+  }
+
+  function readingTop() {
+    const mapBottom = mobile.matches ? stage?.getBoundingClientRect().bottom ?? 0 : 0;
+    return Math.max(mapBottom, header?.getBoundingClientRect().bottom ?? 0);
+  }
+
+  function readingCenter(top: number) {
+    return top + (window.innerHeight - top) * 0.42;
+  }
+
+  function selectPost(post: HTMLElement) {
+    if (post === activePost) return;
+    activePost?.classList.remove('is-active');
+    activePost = post;
+    post.classList.add('is-active');
+    setMapFocus(post.dataset.project ?? '', post.dataset.focusShape);
+  }
+
+  function updateReadingState() {
+    frame = 0;
+    const center = readingCenter(readingTop());
+    let nearest = posts[0];
+    let distance = Infinity;
+    for (const post of posts) {
+      const { top, bottom } = post.getBoundingClientRect();
+      const gap = Math.max(top - center, center - bottom, 0);
+      if (gap < distance) { nearest = post; distance = gap; }
+    }
+    if (nearest) selectPost(nearest);
+  }
+
+  function scheduleUpdate() {
+    if (!frame) frame = requestAnimationFrame(updateReadingState);
+  }
+
+  function focusPost(post: HTMLElement) {
+    const top = readingTop();
+    const rect = post.getBoundingClientRect();
+    const destination = Math.max(top + 12, readingCenter(top) - rect.height / 2);
+    panel?.scrollBy({ top: rect.top - destination, behavior: 'instant' });
+    selectPost(post);
+  }
+
+  function focusLinkedPost() {
+    const id = window.location.hash.slice(1);
+    const post = posts.find((entry) => entry.id === id);
+    if (post) focusPost(post);
+    else updateReadingState();
+  }
+
+  if (feed && posts.length) {
+    feed.dataset.ready = '';
+    for (const post of posts) {
+      post.addEventListener('click', (event) => {
+        if (event.target instanceof Element && !event.target.closest('a,button,summary,input,select,textarea,label')) focusPost(post);
+      });
+      post.addEventListener('keydown', (event) => {
+        if (event.target !== post || !['Enter', ' '].includes(event.key)) return;
+        event.preventDefault();
+        focusPost(post);
+      });
+    }
+    const resize = () => { updateMapViewport(container); scheduleUpdate(); };
+    panel?.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', resize);
+    window.visualViewport?.addEventListener('resize', resize);
+    window.addEventListener('hashchange', focusLinkedPost);
+    updateMapViewport(container);
+    requestAnimationFrame(focusLinkedPost);
+  }
+</script>
+
+<style>
+  .tlampac {
+    --ink: #18332e;
+    --past: #236b60;
+    min-height: 100%;
+    background: #cfdab4;
+    isolation: isolate;
+    color: var(--ink);
+    font: .94rem/1.55 system-ui, sans-serif;
+  }
+  .tlampac__feed { position: relative; z-index: 3; width: min(450px, calc(100% - 64px)); margin: -100vh 0 0 clamp(24px, 4.5vw, 76px); padding: 22px 0 42vh; }
+  .tlampac__feed :global(a) { color: #1d6056; text-underline-offset: .18em; }
+  .tlampac__feed :global(a:focus-visible), article:focus-visible { outline: 2px solid #1d6056; outline-offset: 3px; }
+  .tlampac__header { position: sticky; top: 12px; z-index: 1; padding: 12px 18px; border-radius: 7px; background: #f5f5eb; }
+  .tlampac__header a { font-size: .82rem; }
+  h1 { margin: 4px 0 0; font: 600 2.15rem/1.05 Georgia, serif; }
+  .tlampac__header p { margin: 4px 0 0; font-size: .85rem; }
+  .tlampac__year { margin-top: 18px; }
+  h2 { display: inline-block; margin: 0 0 8px; padding: 2px 9px; border-radius: 4px; background: #f5f5eb; font-size: .84rem; color: #536861; }
+  article { margin: 0 0 18px; padding: 16px 19px; border-radius: 7px; background: #faf8f1; scroll-margin-top: 140px; }
+  .tlampac__feed[data-ready] article:not(.is-active):not(:focus-within) { opacity: .66; }
+  article:target h3 { text-decoration: underline; text-underline-offset: .18em; }
+  time { font-size: .875rem; color: #536861; }
+  h3 { margin: 2px 0 10px; font: 600 1.65rem/1.2 Georgia, serif; }
+  .tlampac__text { overflow-wrap: anywhere; }
+  .tlampac__text :global(p) { margin: 0 0 12px; }
+  .tlampac__text :global(ul) { padding-left: 1.25rem; }
+  .tlampac__text :global(img) { max-width: 100%; height: auto; }
+  footer { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: .875rem; }
+  .tlampac__resizer { display: none; }
+  @media (min-width: 1200px) {
+    .tlampac__feed { width: clamp(360px, var(--tlampac-feed-width, 700px), 60vw); }
+    .tlampac__feed[data-resizable] > .tlampac__resizer { position: absolute; top: 0; right: -10px; bottom: 0; z-index: 2; display: block; width: 20px; cursor: col-resize; touch-action: none; }
+    .tlampac__resizer::before { content: ''; position: sticky; top: calc(50vh - 26px); z-index: 1; display: block; width: 6px; height: 52px; margin: 0 auto; border-radius: 3px; background: #8d9d92; box-shadow: 0 0 0 2px #f5f5eb; }
+    .tlampac__resizer::after { content: ''; position: absolute; inset: 0 9px; background: #1d6056; opacity: 0; transition: opacity 150ms ease; }
+    .tlampac__resizer:hover::before, .tlampac__resizer:focus-visible::before, .tlampac[data-resizing] .tlampac__resizer::before { background: #1d6056; }
+    .tlampac__resizer:hover::after, .tlampac__resizer:focus-visible::after, .tlampac[data-resizing] .tlampac__resizer::after { opacity: .45; }
+    .tlampac__resizer:focus-visible { outline: none; }
+    .tlampac__resizer:focus-visible::before { outline: 2px solid #1d6056; outline-offset: 2px; }
+    .tlampac[data-resizing] { cursor: col-resize; user-select: none; }
+  }
+  @media (max-width: 760px) {
+    .tlampac { --mobile-map-height: clamp(260px, 62.5vw, 38svh); }
+    .tlampac[data-viewport-zoomed] { --mobile-map-height: var(--zoomed-map-height); }
+    .tlampac__feed { width: auto; margin: 0 14px; padding: 0 0 36svh; }
+    .tlampac__header { top: var(--mobile-map-height); padding: 8px 12px; border-radius: 0 0 7px 7px; }
+    .tlampac[data-viewport-zoomed] .tlampac__header { position: relative; top: 0; }
+    .tlampac__header p { display: none; }
+    h1 { font-size: 1.7rem; }
+    article { scroll-margin-top: calc(var(--mobile-map-height) + 78px); }
+  }
+</style>

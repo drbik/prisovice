@@ -14,7 +14,7 @@ function hlavickyZeSouboru() {
 describe('bezpečnostní hlavičky', () => {
   it('middleware a public/_headers souhlasí', () => {
     const { cesta, hlavicky } = hlavickyZeSouboru();
-    expect(cesta).toBe('/ucho/*');
+    expect(cesta).toBe('/*');
     expect(hlavicky).toEqual(bezpecnostniHlavicky);
   });
 

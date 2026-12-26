@@ -6,8 +6,13 @@ Ucho přijímá hlasové podněty a dotazy občanů. Odpověď z veřejného zdr
 
 - Rozsah MVP a produktová rozhodnutí ověř v [PRD](docs/PRD.md) a v [projektových podkladech](docs/projektove-pokyny-a-rozhodnuti.md). Před prací otevři část podkladů k dané úloze. Obsahují i schválené výjimky a rozhodnutí k úlohám.
 - Při práci se zdroji, indexem, tématy nebo ukázkami čti v podkladech oddíly „Rozhodnutí“ k dané oblasti a její dokumentaci. Odpověď čerpá výhradně z doložených úryvků. Minimalizuj osobní údaje. V MVP se audio neukládá.
-- Při zásahu do vazby na web čti [oblasti a web](docs/oblasti-a-web.md) a oddíl „Soulad s webem Nezávislých“. Zdroje ve vedlejším WEB_Prisovice jsou odsud jen ke čtení. Ucho má vlastní Worker pro /ucho. Nasazení vyžaduje výslovný pokyn a patří do správného projektu.
+- Při zásahu do vazby na web čti [oblasti a web](docs/oblasti-a-web.md) a oddíl „Soulad s webem Nezávislých“. Zdroje ve vedlejším WEB_Prisovice jsou odsud jen ke čtení. Ucho má vlastní Worker a běží v kořeni prisovice.drbik.cz. Nasazení vyžaduje výslovný pokyn a patří do správného projektu.
 - Před změnou architektury otevři v podkladech „Zásady pro kód“. Rozšíření MVP vyžaduje souhlas uživatele.
+
+## Cloudflare
+
+- Tomáš má placený tarif Workers Paid (5 USD měsíčně, potvrzeno 26. 12. 2026). Při návrhu řešení z něj vycházej: zvaž a zdůvodni, které související možnosti Cloudflare tarif nabízí (například Cron Triggers, Queues, Workflows, D1, Vectorize, R2, Workers AI) a proč je použít nebo ne, než navrhneš jinou službu nebo běh na vlastním počítači.
+- Limity a ceny před rozhodnutím ověř v aktuální dokumentaci Cloudflare, mění se.
 
 ## Ověření
 

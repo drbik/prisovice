@@ -26,6 +26,10 @@ Pravidla jsou v `nastroje/index/soukromi.ts`.
 
 Tabulka `polozka_feedu` má typ, datum, název, odkaz, příznak nová/změněná a stav. **Feed smí ukázat jen stav `zverejneno`.** `zpracovava-se` čeká na přílohy, `zadrzeno` na správce, `odstraneno` z webu zmizelo.
 
+Feed je stránka **Kukátko** (`/kukatko/`, třetí obrazovka vedle Ucha a Tlampače). Výběr a dávky jsou v `src/lib/kukatko/feed.ts`, data vydává `/api/kukatko`. Den je jeden blok ve stejné podobě jako zpráva v Telegramu, názvy a pořadí skupin jsou společné (`SKUPINY` v `src/hlidac/upozorneni.ts`). Příspěvky Tlampače se přidávají z `src/content/tlampac`. Technická hlášení ani důvody zadržení stránka nečte.
+
+Místní zkouška bez ostré databáze (`npm run dev` čte ostrou): `npm run build`, pak `npx wrangler d1 migrations apply prisovicke-ucho --local --persist-to <složka>` a `npx wrangler dev -c dist/server/wrangler.json --local --persist-to <složka>`.
+
 ## Co dělá počítač
 
 Skeny, plakáty, staré `.doc` a PDF nad 12 MB cloud nepřečte. Označí je a dříve přečtený text nepřepíše. Na počítači:

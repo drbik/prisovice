@@ -2,13 +2,15 @@
 
 ## Aktuálně
 
-[Hlídání webu obce](docs/hlidani-webu.md) (krok 1 návrhu) od 26. 12. 2026 běží v ostrém provozu: Worker `prisovicke-ucho-hlidac`, každé dvě hodiny od 6 do 22. Kód je na větvi `claude/hlidani-webu`, která vychází z `claude/hlavni-stranka-akce`. Obě větve jsou nepushnuté a nesloučené. Zprávy správci chodí do Telegramu (@PrisoviceBot). Po kontrole přijde i zpráva o novinkách se shrnutím. Další krok: ověřit první skutečnou zprávu o novince. Pak krok 2, feed Novinky z tabulky `polozka_feedu`. Podklad zadání indexu je v [docs/zadani-krok-8.md](docs/zadani-krok-8.md) a sled zkoušek v [plánu MVP](docs/plan-mvp.md).
+[Hlídání webu obce](docs/hlidani-webu.md) (krok 1 návrhu) od 26. 12. 2026 běží v ostrém provozu: Worker `prisovicke-ucho-hlidac`, každé dvě hodiny od 6 do 22. Kód je na větvi `claude/hlidani-webu`, která vychází z `claude/hlavni-stranka-akce`. Obě větve jsou nepushnuté a nesloučené. Zprávy správci chodí do Telegramu (@PrisoviceBot). Po kontrole přijde i zpráva o novinkách se shrnutím. Další krok: ověřit první skutečnou zprávu o novince. Krok 2, feed **Kukátko** (`/kukatko/`), je postavený a místně ověřený na větvi `claude/kukatko` (worktree `.claude/worktrees/kukatko`), nenasazený. Ukazuje všechny zveřejněné položky i ze starších let (rozhodl Tomáš 26. 12. 2026). K nasazení zbývá jen souhlas Tomáše. Migrace není potřeba, nasazuje se jen Worker `prisovicke-ucho`. Podklad zadání indexu je v [docs/zadani-krok-8.md](docs/zadani-krok-8.md) a sled zkoušek v [plánu MVP](docs/plan-mvp.md).
 
 ## Nápady (neschválené)
 
 - 26. 12. 2026 · Veřejný kanál v Telegramu s novinkami z webu obce, nápad Tomáše. Psal by do něj @PrisoviceBot jako správce kanálu. Návrh pravidel: jen nové položky se stavem `zverejneno` a s odkazem na původní stránku; chyby, zadržené položky a práce pro počítač zůstanou v soukromém chatu; popis kanálu řekne, že nejde o oficiální kanál obce. Doporučený postup: nejdřív pár týdnů sledovat novinky v soukromém chatu, potom rozhodnout. Je to rozšíření MVP, před prací je nutný souhlas Tomáše.
 
 ## Deník
+
+- 26. 12. 2026 · Postaven feed Kukátko (jméno vybral Tomáš): prostý seznam po dnech jako seznam změn u softwaru, zprávy ve stejném formátu jako v Telegramu, design později. Hledání bez diakritiky, typ, období, vypnutí Tlampače, donačítání po dávkách. Ukazuje jen stav `zverejneno`. Ověřeno místně se 402 zveřejněnými položkami přečtenými z ostré D1 (jen čtení) na šířce 1280 a 375 px, zkušební zadržená položka se neukázala. V názvech těch 402 položek se nenašlo jméno soukromé osoby. Starší položky shrnutí nemají. Tomáš rozhodl ukázat všechny starší položky. Kontrola jmen ve shrnutích (`src/hlidac/shrnuti.ts`) je jen odhad podle velkých písmen, Tomáš rozhodl nechat ji beze změny.
 
 - 26. 12. 2026 · Se souhlasem Tomáše nasazeny migrace 0005 a 0006 a hlídač se zprávami o novinkách (verze 147ac7d1, kód bf747c9). Všech 466 dosavadních položek je označených jako ohlášené, obě tajemství Telegramu zůstala. Ruční běh v ostrém provozu skončil za 30 s bez chyby a bez novinek. Skutečná zpráva o novince a shrnutí v ostrém běhu se ověří při první změně webu, spuštění rozvrhem ve 22:17.
 

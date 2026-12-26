@@ -29,7 +29,7 @@ export function sestavitUpozorneni(u: Udalosti): { predmet: string; text: string
 
 export interface Novinka { url: string; typ: TypPolozkyFeedu; nazev: string; shrnuti?: string | null }
 
-const SKUPINY: [TypPolozkyFeedu, string, string][] = [
+export const SKUPINY: [TypPolozkyFeedu, string, string][] = [
   ['rozhlas', '📢', 'Rozhlas'], ['aktualita', '📰', 'Aktuality'], ['uredni-deska', '📋', 'Úřední deska'], ['rada', '🏛️', 'Zápisy rady'],
   ['zastupitelstvo', '🗳️', 'Zápisy zastupitelstva'], ['stranka', '🌐', 'Stránky'], ['dokument', '📄', 'Dokumenty'],
 ];
@@ -37,9 +37,9 @@ const SKUPINY: [TypPolozkyFeedu, string, string][] = [
 const cisloJednaci = (nazev: string) => /(?<!\p{L})č\.?\s?j\.?:?\s*(\d+\/\d{4}[\p{L}\d/.]*)/iu.exec(nazev)?.[1].replace(/\.$/, '').toUpperCase() ?? null;
 
 // Položky se stejným číslem jednacím dá pod sebe, žádost první. Ostatní pořadí nemění.
-function seradit(novinky: Novinka[]): Novinka[] {
-  const vysledek: Novinka[] = [];
-  const hotove = new Set<Novinka>();
+export function seradit<T extends Pick<Novinka, 'nazev'>>(novinky: T[]): T[] {
+  const vysledek: T[] = [];
+  const hotove = new Set<T>();
   for (const n of novinky) {
     if (hotove.has(n)) continue;
     const cj = cisloJednaci(n.nazev);

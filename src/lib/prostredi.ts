@@ -17,3 +17,6 @@ export const uloziste = vyvoj ? vytvorPametoveUloziste() : vytvorUlozisteD1(env.
 export const klicPodpisu = env.KLIC_PODPISU || (vyvoj ? 'jen-lokalni-vyvoj' : undefined);
 export const limiter = env.PODANI_RATE_LIMITER;
 export const limiterStylu = env.STYL_RATE_LIMITER;
+
+// Databáze pro Kukátko (jen čtení).
+export const db = env.DB;

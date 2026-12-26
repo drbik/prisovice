@@ -1,26 +1,28 @@
 ---
-// Ucho a Tlampač na jedné adrese vedle sebe (Tomáš 26. 12. 2026): na telefonu se přejíždí prstem,
+// Ucho, Tlampač a Kukátko na jedné adrese vedle sebe (Tomáš 26. 12. 2026): na telefonu se přejíždí prstem,
 // na počítači přepínačem, šipkami nebo vodorovným rolováním. Každá obrazovka se svisle posouvá sama.
+import Kukatko from './Kukatko.astro';
 import Podani from './Podani.astro';
 import Temata from './Temata.astro';
 import Tlampac from './Tlampac.astro';
 import Zaklad from '../layouts/Zaklad.astro';
 
 interface Props {
-  start: 'ucho' | 'tlampac';
+  start: 'ucho' | 'tlampac' | 'kukatko';
 }
 
 const { start } = Astro.props;
 const obrazovky = [
   { id: 'ucho', nazev: 'Ucho', adresa: '/', titulek: 'Příšovické ucho' },
   { id: 'tlampac', nazev: 'Tlampač', adresa: '/tlampac/', titulek: 'Tlampač · Příšovice' },
+  { id: 'kukatko', nazev: 'Kukátko', adresa: '/kukatko/', titulek: 'Kukátko · Příšovice' },
 ];
 const web = 'https://nezavisli-prisovice.cz/';
 ---
 
 <Zaklad
   titulek={obrazovky.find((o) => o.id === start)!.titulek}
-  popis="Ucho: namluvte nebo napište návrh či dotaz k dění v Příšovicích. Tlampač: zprávy o projektech a dění v obci."
+  popis="Ucho: namluvte nebo napište návrh či dotaz k dění v Příšovicích. Tlampač: zprávy o projektech a dění v obci. Kukátko: novinky z webu obce."
 >
   <nav class="prepinac" aria-label="Obrazovky">
     {obrazovky.map((o) => (
@@ -50,6 +52,9 @@ const web = 'https://nezavisli-prisovice.cz/';
     </section>
     <section class="obrazovka" id="obrazovka-tlampac" aria-label="Tlampač">
       <Tlampac />
+    </section>
+    <section class="obrazovka" id="obrazovka-kukatko" aria-label="Kukátko">
+      <Kukatko />
     </section>
   </div>
   <script src="../skripty/obrazovky.ts"></script>

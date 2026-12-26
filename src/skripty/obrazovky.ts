@@ -1,4 +1,4 @@
-// Přepínání mezi Uchem a Tlampačem. Posouvání do strany dělá prohlížeč (scroll-snap), skript jen drží
+// Přepínání mezi Uchem, Tlampačem a Kukátkem. Posouvání do strany dělá prohlížeč (scroll-snap), skript jen drží
 // adresu, titulek a přepínač v souladu s tím, co je vidět.
 const pas = document.querySelector<HTMLElement>('.obrazovky');
 const odkazy = [...document.querySelectorAll<HTMLAnchorElement>('.prepinac a')];
@@ -46,6 +46,7 @@ if (pas) {
     const cil = udalost.target as HTMLElement;
     if (cil.closest('input, textarea, select, dialog, [role="separator"]')) return;
     udalost.preventDefault();
-    ukazat(udalost.key === 'ArrowLeft' ? 'ucho' : 'tlampac');
+    const soused = odkazy[odkazy.findIndex((o) => o.dataset.cil === aktivni) + (udalost.key === 'ArrowLeft' ? -1 : 1)];
+    if (soused) ukazat(soused.dataset.cil!);
   });
 }

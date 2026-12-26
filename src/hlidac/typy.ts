@@ -12,9 +12,13 @@ export interface Prostredi {
   textPdf(data: Uint8Array): Promise<StranaPdf[]>;
   // Převod .docx a .odt na Markdown. null, když převod není k dispozici nebo soubor nepřečte.
   naMarkdown(nazev: string, data: Uint8Array): Promise<string | null>;
-  upozornit(zprava: { predmet: string; text: string }): Promise<void>;
+  upozornit(zprava: Zprava): Promise<void>;
   ted(): string;
 }
+
+// Část textu, která je klikací. Pozice jsou v jednotkách UTF-16, stejně jako v JavaScriptu i v Telegramu.
+export interface OdkazVTextu { od: number; delka: number; url: string }
+export interface Zprava { predmet: string; text: string; odkazy?: OdkazVTextu[] }
 
 // Jeden krok běhu. Ve Workflow má vlastní opakování a výsledek se uloží, v testech se funkce jen zavolá.
 export type Krok = <T>(nazev: string, prace: () => Promise<T>) => Promise<T>;

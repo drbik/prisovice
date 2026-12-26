@@ -1,4 +1,4 @@
-import type { TypPolozkyFeedu } from './typy';
+import type { OdkazVTextu, TypPolozkyFeedu, Zprava } from './typy';
 
 // Zpráva správci o provozu. Obsahuje jen počty a názvy zdrojů, nikdy název nebo adresu zadržené položky: v nich bývá jméno.
 export interface Udalosti {
@@ -35,31 +35,36 @@ const SKUPINY: [TypPolozkyFeedu, string][] = [
 ];
 // Telegram dovolí 4096 znaků. Rezerva je na nadpis a závěrečný řádek.
 const MAX_ZNAKU_NOVINEK = 3700;
+// Telegram bere nejvýš 100 odkazů v jedné zprávě.
+const MAX_NOVINEK = 90;
+const TEXT_ODKAZU = 'Otevřít na webu obce';
 
 // Druhá zpráva: co na webu přibylo. Volající do ní smí dát jen zveřejněné položky, zadržené nikdy.
-export function sestavitNovinky(novinky: Novinka[]): { predmet: string; text: string } | null {
+export function sestavitNovinky(novinky: Novinka[]): Zprava | null {
   if (!novinky.length) return null;
   let text = '';
-  let uvedeno = 0;
+  const odkazy: OdkazVTextu[] = [];
   vypis: for (const [typ, nadpis] of SKUPINY) {
     for (const [i, n] of novinky.filter((x) => x.typ === typ).entries()) {
       const nazev = n.nazev.length > 200 ? `${n.nazev.slice(0, 199)}…` : n.nazev;
-      const radek = `${i ? '' : `${text ? '\n' : ''}${nadpis}\n`}• ${nazev}\n${n.url}\n`;
-      if (text.length + radek.length > MAX_ZNAKU_NOVINEK) break vypis;
+      const radek = `${i ? '' : `${text ? '\n' : ''}${nadpis}\n`}• ${nazev}\n  `;
+      if (odkazy.length === MAX_NOVINEK || text.length + radek.length + TEXT_ODKAZU.length > MAX_ZNAKU_NOVINEK) break vypis;
       text += radek;
-      uvedeno += 1;
+      odkazy.push({ od: text.length, delka: TEXT_ODKAZU.length, url: n.url });
+      text += `${TEXT_ODKAZU}\n`;
     }
   }
-  if (uvedeno < novinky.length) text += `\nA další položky na webu obce: ${novinky.length - uvedeno}.`;
-  return { predmet: `Příšovické ucho: nové na webu obce (${novinky.length})`, text: text.trim() };
+  if (odkazy.length < novinky.length) text += `\nA další položky na webu obce: ${novinky.length - odkazy.length}.`;
+  return { predmet: `Příšovické ucho: nové na webu obce (${novinky.length})`, text: text.trimEnd(), odkazy };
 }
 
 // Chyba nesmí obsahovat adresu požadavku, je v ní token bota.
-export async function poslatTelegram(token: string, chat: string, text: string, odeslat: typeof fetch = fetch) {
+export async function poslatTelegram(token: string, chat: string, { predmet, text, odkazy = [] }: Zprava, odeslat: typeof fetch = fetch) {
+  const zacatek = `${predmet}\n\n`;
   const odpoved = await odeslat(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ chat_id: chat, text: text.slice(0, 4000), link_preview_options: { is_disabled: true } }),
+    body: JSON.stringify({ chat_id: chat, text: (zacatek + text).slice(0, 4000), entities: odkazy.map((o) => ({ type: 'text_link', offset: zacatek.length + o.od, length: o.delka, url: o.url })), link_preview_options: { is_disabled: true } }),
     signal: AbortSignal.timeout(20_000),
   }).catch(() => null);
   if (!odpoved?.ok) throw new Error(`Telegram zprávu nepřijal (${odpoved?.status ?? 'bez odpovědi'}).`);

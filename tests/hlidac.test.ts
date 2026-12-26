@@ -4,7 +4,7 @@ import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CHYB_ZA_SEBOU, MAX_SMAZANYCH, spustitBeh, uklidit, uvolnit } from '../src/hlidac/beh';
 import { jeCasBehu } from '../src/hlidac/rozvrh';
-import type { Krok, Prostredi } from '../src/hlidac/typy';
+import type { Krok, Prostredi, Zprava } from '../src/hlidac/typy';
 import { poslatTelegram, sestavitNovinky, sestavitUpozorneni } from '../src/hlidac/upozorneni';
 import { odkazyDesky, odkazyRss } from '../src/hlidac/pruzkum';
 import { vytvorIndexCloudflare } from '../src/lib/odpovedi/cloudflare';
@@ -64,7 +64,7 @@ let web: ReturnType<typeof vytvorWeb>;
 let d1: ReturnType<typeof vytvorD1>;
 let vectorize: ReturnType<typeof vytvorVectorize>;
 let p: Prostredi;
-let zpravy: { predmet: string; text: string }[];
+let zpravy: Zprava[];
 let spocitano: string[];
 let cislo: number;
 
@@ -379,7 +379,7 @@ describe('zprávy o novinkách', () => {
     pridat();
     web.stranky.set(AKTUALITA, { ...web.stranky.get(AKTUALITA)!, lastmod: '2026-12-26T12:00:00Z', text: `${VETA} Nově i bioodpad.` });
     await beh();
-    expect(novinky()).toEqual([{ predmet: 'Příšovické ucho: nové na webu obce (1)', text: `Aktuality\n• Pozvánka na jarmark\n${NOVA}` }]);
+    expect(novinky()).toEqual([{ predmet: 'Příšovické ucho: nové na webu obce (1)', text: 'Aktuality\n• Pozvánka na jarmark\n  Otevřít na webu obce', odkazy: [{ od: 34, delka: 20, url: NOVA }] }]);
     await beh();
     expect(novinky()).toHaveLength(1);
   });
@@ -405,7 +405,7 @@ describe('zprávy o novinkách', () => {
     expect(JSON.stringify(zpravy)).not.toContain('verejna');
     await uvolnit(d1.db, url);
     await beh();
-    expect(novinky()[0].text).toContain(url);
+    expect(novinky()[0].odkazy!.map((o) => o.url)).toEqual([url]);
   });
 
   it('neodeslanou zprávu pošle při dalším běhu', async () => {
@@ -425,6 +425,7 @@ describe('zprávy o novinkách', () => {
     expect(predmet.length + text.length).toBeLessThan(4000);
     const uvedeno = text.split('•').length - 1;
     expect(text).toContain(`A další položky na webu obce: ${100 - uvedeno}.`);
+    expect(sestavitNovinky(Array.from({ length: 200 }, (_, i) => ({ url: `${WEB}/${i}/`, typ: 'rozhlas' as const, nazev: 'X' })))!.odkazy!.length).toBeLessThanOrEqual(100);
     expect(sestavitNovinky([])).toBeNull();
   });
 });
@@ -450,10 +451,15 @@ describe('kopie dokumentů', () => {
 describe('drobnosti', () => {
   it('pošle zprávu do Telegramu a v chybě neprozradí token', async () => {
     const volani: [string, RequestInit][] = [];
-    await poslatTelegram('tajny', '42', 'Ahoj', (async (url: string, moznosti: RequestInit) => { volani.push([url, moznosti]); return new Response('{}'); }) as typeof fetch);
+    const zprava = sestavitNovinky([{ url: 'https://prisovice.cz/a/', typ: 'rozhlas', nazev: 'Hlášení 📢 <odpad> & svoz' }])!;
+    await poslatTelegram('tajny', '42', zprava, (async (url: string, moznosti: RequestInit) => { volani.push([url, moznosti]); return new Response('{}'); }) as typeof fetch);
     expect(volani[0][0]).toBe('https://api.telegram.org/bottajny/sendMessage');
-    expect(JSON.parse(String(volani[0][1].body))).toEqual({ chat_id: '42', text: 'Ahoj', link_preview_options: { is_disabled: true } });
-    const chyba = await poslatTelegram('tajny', '42', 'Ahoj', async () => { throw new Error('bottajny'); }).catch((e: Error) => e.message);
+    const telo = JSON.parse(String(volani[0][1].body));
+    expect(telo.text).toBe('Příšovické ucho: nové na webu obce (1)\n\nRozhlas\n• Hlášení 📢 <odpad> & svoz\n  Otevřít na webu obce');
+    const [odkaz] = telo.entities;
+    expect(odkaz).toMatchObject({ type: 'text_link', url: 'https://prisovice.cz/a/' });
+    expect(telo.text.slice(odkaz.offset, odkaz.offset + odkaz.length)).toBe('Otevřít na webu obce');
+    const chyba = await poslatTelegram('tajny', '42', { predmet: 'A', text: 'B' }, async () => { throw new Error('bottajny'); }).catch((e: Error) => e.message);
     expect(chyba).toBe('Telegram zprávu nepřijal (bez odpovědi).');
   });
 

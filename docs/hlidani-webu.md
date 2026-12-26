@@ -43,7 +43,7 @@ Poslední příkaz předá texty do databáze a hlídač je při nejbližším b
 
 Zpráva přijde do Telegramu, když zdroj selže třikrát po sobě (jednou, a pak při obnovení), běh spadne, položka opakovaně nejde zpracovat, z webu zmizí najednou víc než 20 dokumentů, nebo něco nového čeká na správce či počítač. Obsahuje jen počty a názvy zdrojů.
 
-Hned po kontrole přijde i zpráva o tom, co na webu nově přibylo: název a odkaz, seskupené podle typu. Hlásí se jen nové položky ve stavu `zverejneno`, každá jednou (sloupec `ohlaseno`). Úpravy starších stránek se nehlásí a název ani adresa zadržené položky se neposílá nikdy. Když nic nepřibylo, zpráva nepřijde. Bez nastaveného bota je zpráva jen ve Workers Logs.
+Hned po kontrole přijde i zpráva o tom, co na webu nově přibylo: název a pod ním klikací „Otevřít na webu obce“, seskupené podle typu. Hlásí se jen nové položky ve stavu `zverejneno`, každá jednou (sloupec `ohlaseno`). Úpravy starších stránek se nehlásí a název ani adresa zadržené položky se neposílá nikdy. Když nic nepřibylo, zpráva nepřijde. Bez nastaveného bota je zpráva jen ve Workers Logs.
 
 Známé omezení: kdyby se úloha vůbec nespustila, zpráva nepřijde. Poslední běh ukáže příkaz `stav`.
 

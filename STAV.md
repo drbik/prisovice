@@ -2,7 +2,7 @@
 
 ## Aktuálně
 
-[Hlídání webu obce](docs/hlidani-webu.md) (krok 1 návrhu) od 26. 12. 2026 běží v ostrém provozu: Worker `prisovicke-ucho-hlidac`, každé dvě hodiny od 6 do 22. Kód je na větvi `claude/hlidani-webu`, která vychází z `claude/hlavni-stranka-akce`. Obě větve jsou nepushnuté a nesloučené. Zprávy správci chodí do Telegramu (@PrisoviceBot). Po kontrole přijde i zpráva o novinkách se shrnutím. Další krok: ověřit první skutečnou zprávu o novince. Krok 2, feed **Kukátko** (`/kukatko/`), od 26. 12. 2026 běží na prisovice.drbik.cz (verze bd54caf2). Kód je na větvi `claude/kukatko` z `claude/hlidani-webu`, nepushnutý a nesloučený. Další nasazení webu musí vycházet z ní, jinak Kukátko zmizí. Ukazuje všechny zveřejněné položky i ze starších let (rozhodl Tomáš 26. 12. 2026). Zbývá design a ověření první skutečné novinky se shrnutím. Podklad zadání indexu je v [docs/zadani-krok-8.md](docs/zadani-krok-8.md) a sled zkoušek v [plánu MVP](docs/plan-mvp.md).
+[Hlídání webu obce](docs/hlidani-webu.md) (krok 1 návrhu) od 26. 12. 2026 běží v ostrém provozu: Worker `prisovicke-ucho-hlidac`, každé dvě hodiny od 6 do 22. Kód je na větvi `claude/hlidani-webu`, která vychází z `claude/hlavni-stranka-akce`. Obě větve jsou nepushnuté a nesloučené. Zprávy správci chodí do Telegramu (@PrisoviceBot). Po kontrole přijde i zpráva o novinkách se shrnutím. Další krok: ověřit první skutečnou zprávu o novince. Krok 2, feed **Kukátko** (`/kukatko/`), od 26. 12. 2026 běží na prisovice.drbik.cz (verze bd54caf2). Kód je na větvi `claude/kukatko`, od 26. 12. 2026 na GitHubu (veřejný repozitář), nesloučený. Commity hlídače mají na této větvi jiné hashe než na místní `claude/hlidani-webu`. Tu nepushovat, navazovat na `claude/kukatko`. Další nasazení webu musí vycházet z ní, jinak Kukátko zmizí. Ukazuje všechny zveřejněné položky i ze starších let (rozhodl Tomáš 26. 12. 2026). Zbývá design a ověření první skutečné novinky se shrnutím. Podklad zadání indexu je v [docs/zadani-krok-8.md](docs/zadani-krok-8.md) a sled zkoušek v [plánu MVP](docs/plan-mvp.md).
 
 ## Nápady (neschválené)
 
@@ -10,7 +10,7 @@
 
 ## Deník
 
-- 26. 12. 2026 · Na pokyn Tomáše nasazeno Kukátko (verze bd54caf2, kód 024419b), jen Worker `prisovicke-ucho`, bez migrace. Ověřeno na ostré adrese: všech 402 zveřejněných položek a 3 příspěvky Tlampače, žádná z 64 nezveřejněných, vzhled na šířce 1280 a 375 px. První sekundy po nasazení vracelo `/api/kukatko` 404, než se verze rozšířila. Předchozí verze pro návrat: ec3d0ab5.
+- 26. 12. 2026 · Na pokyn Tomáše nasazeno Kukátko (verze bd54caf2, kód 4f2abb6), jen Worker `prisovicke-ucho`, bez migrace. Ověřeno na ostré adrese: všech 402 zveřejněných položek a 3 příspěvky Tlampače, žádná z 64 nezveřejněných, vzhled na šířce 1280 a 375 px. První sekundy po nasazení vracelo `/api/kukatko` 404, než se verze rozšířila. Předchozí verze pro návrat: ec3d0ab5.
 
 - 26. 12. 2026 · Postaven feed Kukátko (jméno vybral Tomáš): prostý seznam po dnech jako seznam změn u softwaru, zprávy ve stejném formátu jako v Telegramu, design později. Hledání bez diakritiky, typ, období, vypnutí Tlampače, donačítání po dávkách. Ukazuje jen stav `zverejneno`. Ověřeno místně se 402 zveřejněnými položkami přečtenými z ostré D1 (jen čtení) na šířce 1280 a 375 px, zkušební zadržená položka se neukázala. V názvech těch 402 položek se nenašlo jméno soukromé osoby. Starší položky shrnutí nemají. Tomáš rozhodl ukázat všechny starší položky. Kontrola jmen ve shrnutích (`src/hlidac/shrnuti.ts`) je jen odhad podle velkých písmen, Tomáš rozhodl nechat ji beze změny.
 

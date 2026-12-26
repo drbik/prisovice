@@ -19,8 +19,8 @@ export const GET: APIRoute = () => new Response(JSON.stringify({
   scope: zaklad,
   display: 'standalone',
   orientation: 'portrait',
-  background_color: '#faf8f1',
-  theme_color: '#236b60',
+  background_color: '#08080b',
+  theme_color: '#08080b',
   icons: [
     { src: ikona192.src, sizes: '192x192', type: 'image/png', purpose: 'any' },
     { src: ikona512.src, sizes: '512x512', type: 'image/png', purpose: 'any' },

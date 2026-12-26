@@ -4,7 +4,7 @@ import type { Davka, Den } from '../lib/kukatko/feed';
 const koren = document.querySelector<HTMLElement>('[data-kukatko]');
 
 if (koren) {
-  const panel = koren.closest<HTMLElement>('.obrazovka')!;
+  const panel = koren.closest<HTMLElement>('[data-obsah]')!;
   const formular = koren.querySelector('form')!;
   const stav = koren.querySelector<HTMLElement>('.kukatko__stav')!;
   const dny = koren.querySelector<HTMLElement>('.kukatko__dny')!;
@@ -25,18 +25,20 @@ if (koren) {
   };
 
   function den({ datum, zObce, skupiny }: Den) {
-    const blok = prvek('section', '', 'kukatko__den');
+    const blok = prvek('section', '', 'kukatko__den svit');
+    const obsah = prvek('div');
     const nadpis = prvek('h2');
     const cas = prvek('time', datumCesky.format(new Date(datum)));
     cas.dateTime = datum;
-    nadpis.append(cas, zObce ? ` · Nové na webu obce (${zObce})` : '');
-    blok.append(nadpis);
+    nadpis.append(cas, zObce ? prvek('span', `Nové na webu obce: ${zObce}`) : '');
+    blok.append(nadpis, obsah);
     for (const skupina of skupiny) {
-      blok.append(prvek('h3', `${skupina.smajlik} ${skupina.nadpis}`));
+      obsah.append(prvek('h3', `${skupina.smajlik} ${skupina.nadpis}`));
       for (const p of skupina.polozky) {
         const polozka = prvek('p', '', p.typ === 'tlampac' ? 'kukatko__tlampac' : '');
         const odkaz = prvek('a', p.typ === 'tlampac' ? 'Otevřít v Tlampači' : 'Otevřít na webu obce');
         odkaz.href = p.url;
+        odkaz.setAttribute('aria-label', `${odkaz.textContent}: ${p.nazev}`);
         if (p.typ !== 'tlampac') {
           odkaz.target = '_blank';
           odkaz.rel = 'noopener';
@@ -44,7 +46,7 @@ if (koren) {
         polozka.append(prvek('strong', p.nazev), prvek('br'));
         if (p.shrnuti) polozka.append(p.shrnuti, prvek('br'));
         polozka.append(odkaz);
-        blok.append(polozka);
+        obsah.append(polozka);
       }
     }
     return blok;

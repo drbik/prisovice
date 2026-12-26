@@ -45,7 +45,7 @@ Cesty jsou relativní ke složce `WEB_Prisovice`. Podrobná mapa je v `docs/obla
 - **Název:** na webu „Nezávislí pro Příšovice“, na hlasovacím lístku „Rozumná cesta“, kandidátka č. 2. Nikdy netvrď, že se kandidátka jmenuje Nezávislí pro Příšovice. Zdroj: `src/content/akce-prisovice-timeline.md`, upřesnění z 1. 10. 2026.
 - **Fakta o projektech:** faktický master je `src/content/akce-prisovice-timeline.md`, publikované karty jsou v `src/content/projects/`. Timeline obsahuje i neveřejné záměry a neověřené údaje (TBD), proto do ucha přebírej jen to, co je v publikované kartě.
 - **Oblasti:** oblast se s kartou projektu páruje stabilním `slug` (např. `dostupne-bydleni`). Název karty se může změnit, slug ne.
-- **Vzhled:** barvy a písma podle webu (`DESIGN_SPEC.md`, styly v `src/pages/index.astro`).
+- **Vzhled:** Vlastní vzhled „Kyber“, schválně úplně jiný než web Nezávislých (Tomáš 26. 12. 2026). Tmavý podklad, neon podle stránky, písma Oxanium a IBM Plex Sans. Barvy jsou proměnné v `src/styly/zaklad.css`. Stránky Ucho, Tlampač a Kukátko zůstávají v každém případě vedle sebe, rolují se do strany a jsou jasně oddělené.
 - **Hlas textů:** `SIMPLE_COPY_PROMPT.md` je politický hlas karet webu. Odpovědi ucha jsou věcné, s citací a upozorněním, že nejde o úřední vyjádření obce. Výjimkou je převyprávění alternativním mluvčím (rozhodnutí z 13. 11. 2026).
 - **Hlavičky:** `src/lib/security-headers.ts` a `public/_headers` musí souhlasit, hlídá to `npm run test:security`. Mění se jen v projektu webu.
 - **Nasazení:** ucho má vlastní Worker pro cestu `/ucho`. Do Workeru webu `prisovice-nezavisli` se nikdy nenasazuje. Web se nasazuje jen v jeho projektu a jen na výslovný pokyn.

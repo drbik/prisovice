@@ -1,6 +1,8 @@
 ---
 // Ucho, Tlampač a Kukátko na jedné adrese vedle sebe (Tomáš 26. 12. 2026): na telefonu se přejíždí prstem,
-// na počítači přepínačem, šipkami nebo vodorovným rolováním. Každá obrazovka se svisle posouvá sama.
+// na počítači záložkami, okrajem sousední stránky, šipkami nebo vodorovným rolováním. Každá stránka má svou barvu
+// a svisle se posouvá sama. Vzhled Kyber: návrat k původnímu vzhledu popisuje STAV.md.
+import Kresba from './Kresba.astro';
 import Kukatko from './Kukatko.astro';
 import Podani from './Podani.astro';
 import Temata from './Temata.astro';
@@ -24,38 +26,54 @@ const web = 'https://nezavisli-prisovice.cz/';
   titulek={obrazovky.find((o) => o.id === start)!.titulek}
   popis="Ucho: namluvte nebo napište návrh či dotaz k dění v Příšovicích. Tlampač: zprávy o projektech a dění v obci. Kukátko: novinky z webu obce."
 >
-  <nav class="prepinac" aria-label="Obrazovky">
-    {obrazovky.map((o) => (
-      <a href={o.adresa} data-cil={o.id} data-titulek={o.titulek} aria-current={o.id === start ? 'page' : undefined}>{o.nazev}</a>
-    ))}
-  </nav>
-  <div class="obrazovky" data-start={start}>
-    <section class="obrazovka obrazovka--ucho" id="obrazovka-ucho" aria-label="Příšovické ucho">
-      <main class="stranka stranka--prehled">
-        <a class="zpet" href={web} target="_top">← Na web Nezávislých pro Příšovice</a>
-        <article class="karta prehled__ucho">
-          <p class="nadtitulek">Nezávislí pro Příšovice</p>
-          <h1>Příšovické ucho</h1>
-          <p class="uvod">Máte návrh nebo dotaz k dění v obci? Řekněte ho vlastními slovy a my ho převedeme na text.</p>
-          <Podani />
-        </article>
-        <div class="prehled__temata">
-          <Temata />
-        </div>
-        <footer class="prehled__paticka">
-          <aside class="poznamka">
-            <p><strong>Zkušební provoz.</strong> Upravený vzkaz si můžete opravit a potvrdit. Potvrzený vzkaz se hned zveřejní ve feedu, bez jména autora. Na dotaz zkusíme najít odpověď na webu obce a na webu Nezávislých pro Příšovice.</p>
-          </aside>
-          <p class="drobne">K přepisu, úpravě textu a hledání odpovědí používáme Workers AI od Cloudflare. Nahrávku neukládáme, ukládáme jen potvrzený text vzkazu. Ucho není úředním kanálem obce a jeho odpovědi nejsou úředním vyjádřením obce.</p>
-        </footer>
-      </main>
-    </section>
-    <section class="obrazovka" id="obrazovka-tlampac" aria-label="Tlampač">
-      <Tlampac />
-    </section>
-    <section class="obrazovka" id="obrazovka-kukatko" aria-label="Kukátko">
-      <Kukatko />
-    </section>
-  </div>
+  <header class="hlavicka">
+    <nav class="prepinac" aria-label="Stránky">
+      {obrazovky.map((o) => (
+        <a class={`barva--${o.id}`} href={o.adresa} data-cil={o.id} data-titulek={o.titulek} aria-current={o.id === start ? 'page' : undefined}>{o.nazev}</a>
+      ))}
+    </nav>
+  </header>
+  <main class="obrazovky" data-start={start}>
+    {obrazovky.map((o, i) => {
+      const vlevo = obrazovky[i - 1];
+      const vpravo = obrazovky[i + 1];
+      return (
+        <section class={`obrazovka barva--${o.id}`} id={`obrazovka-${o.id}`} aria-label={o.nazev} data-aktivni={o.id === start}>
+          {vlevo && (
+            <a class={`soused soused--vlevo barva--${vlevo.id}`} href={vlevo.adresa} data-soused={vlevo.id} aria-label={`Přejít na stránku ${vlevo.nazev}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>{vlevo.nazev}
+            </a>
+          )}
+          <div class="obrazovka__obsah" data-obsah>
+            {o.id === 'ucho' && (
+              <div class="stranka">
+                <div class="uvod">
+                  <div class="uvod__text">
+                    <h1>Ptejte se. <span>Ucho hledá odpověď.</span></h1>
+                    <p class="uvod__popis">Řekněte dotaz nebo návrh k dění v obci vlastními slovy. Vzkaz zveřejníme bez jména.</p>
+                    <Podani />
+                  </div>
+                  <Kresba druh="ucho" />
+                </div>
+                <Temata />
+                <footer class="paticka">
+                  <p><strong>Zkušební provoz.</strong> Upravený vzkaz si můžete opravit a potvrdit. Potvrzený vzkaz se hned zveřejní ve feedu, bez jména autora. Na dotaz zkusíme najít odpověď na webu obce a na webu Nezávislých pro Příšovice.</p>
+                  <p>K přepisu, úpravě textu a hledání odpovědí používáme Workers AI od Cloudflare. Nahrávku neukládáme, ukládáme jen potvrzený text vzkazu. Ucho není úředním kanálem obce a jeho odpovědi nejsou úředním vyjádřením obce.</p>
+                  <p>Provozují <a href={web} target="_top">Nezávislí pro Příšovice</a>.</p>
+                </footer>
+              </div>
+            )}
+            {o.id === 'tlampac' && <Tlampac />}
+            {o.id === 'kukatko' && <Kukatko />}
+          </div>
+          {vpravo && (
+            <a class={`soused soused--vpravo barva--${vpravo.id}`} href={vpravo.adresa} data-soused={vpravo.id} aria-label={`Přejít na stránku ${vpravo.nazev}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>{vpravo.nazev}
+            </a>
+          )}
+        </section>
+      );
+    })}
+  </main>
   <script src="../skripty/obrazovky.ts"></script>
 </Zaklad>

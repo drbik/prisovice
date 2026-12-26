@@ -9,28 +9,29 @@ const formatZnaku = new Intl.NumberFormat('cs-CZ');
 ---
 
 <div class="podani">
-  <!-- Sluníčko stylů (13. 11. 2026): kolem tlačítka jsou postavy. Ťuknutí na postavu jen promění tlačítko,
-       nahrávat se začne až jím. Bez skriptu zůstane jen tlačítko. -->
-  <div class="slunce" data-slunce>
-    <div class="slunce__paprsky" role="group" aria-label="Kdo vzkaz a odpověď řekne" data-styly hidden>
+  <button class="mikrofon" type="button" data-nahrat>
+    <span class="mikrofon__ikona" data-mikrofon-ikona>
+      <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true">
+        <path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15Z" />
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2M8.6 21.2h6.8" />
+      </svg>
+    </span>
+    <span data-mikrofon-popis>Namluvit vzkaz</span>
+  </button>
+  <button class="tlacitko tlacitko--druhe" type="button" data-napsat>Napsat</button>
+  <!-- Hlasy postav (13. 11. 2026): volba jen promění tlačítko, nahrávat se začne až jím. Ve vzhledu Kyber mají
+       postavy viditelná jména místo ikon kolem tlačítka. -->
+  <details class="hlasy" data-styl-napoveda hidden>
+    <summary>Hlas: <strong data-hlas>Spisovně</strong></summary>
+    <p>Zvolená postava převypráví vzkaz i odpověď svým hlasem.</p>
+    <div class="hlasy__volby" role="group" aria-label="Kdo vzkaz a odpověď řekne" data-styly hidden>
       {STYLY.map((styl) => (
-        <button type="button" class="paprsek" aria-pressed={styl === 'spisovne' ? 'true' : 'false'} aria-label={JMENA_STYLU[styl]} title={JMENA_STYLU[styl]} data-styl={styl}>
+        <button type="button" class="styl-volba" aria-pressed={styl === 'spisovne' ? 'true' : 'false'} data-styl={styl}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={IKONY_STYLU[styl]} />
+          {JMENA_STYLU[styl]}
         </button>
       ))}
     </div>
-    <button class="mikrofon" type="button" data-nahrat>
-      <span class="mikrofon__ikona" data-mikrofon-ikona>
-        <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true">
-          <path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15Z" />
-          <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2M8.6 21.2h6.8" />
-        </svg>
-      </span>
-      <span data-mikrofon-popis>Namluvit vzkaz</span>
-    </button>
-  </div>
-  <div class="podani__napoveda" data-styl-napoveda hidden>
-    <p>Ťukněte na postavu kolem tlačítka a vzkaz i odpověď převypráví svým hlasem.</p>
     <!-- Popis podle Tomáše (13. 11. 2026): styl je podprahový vzkaz o náladě autora, nic vážného. -->
     <details class="podani__jak">
       <summary>Jak to funguje?</summary>
@@ -39,8 +40,7 @@ const formatZnaku = new Intl.NumberFormat('cs-CZ');
       <p>Kdo bude vzkaz číst, si ho bude moci přepnout do kteréhokoli stylu. Styl, ve kterém ho pošlete, mu ale napoví, s jakou náladou nebo v jaké roli ho píšete.</p>
       <p>Nic vážného, jen pro zpestření všedního dne. Nebojte se experimentovat. Na druhé straně jsou lidé jako vy a také rádi vykročí za hranice všedních dní.</p>
     </details>
-  </div>
-  <button class="odkaz" type="button" data-napsat>Raději napíšu</button>
+  </details>
   <noscript><p class="drobne">Nahrávání i odeslání potřebuje JavaScript. Zapněte ho prosím v prohlížeči.</p></noscript>
 </div>
 

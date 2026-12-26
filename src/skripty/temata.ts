@@ -13,7 +13,7 @@ const pole = koren?.querySelector<HTMLInputElement>('[data-feed-hledat]');
 const nic = koren?.querySelector<HTMLElement>('[data-feed-nic]');
 
 function vytvoritPolozku(t: TemaFeedu) {
-  const li = element('li', `polozka polozka--${t.stav}`);
+  const li = element('li', `polozka polozka--${t.stav} svit`);
   li.id = `tema-${t.id}`;
   li.dataset.stav = t.stav;
   li.dataset.typ = t.typ;

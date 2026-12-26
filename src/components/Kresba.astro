@@ -1,0 +1,68 @@
+---
+// Kresba stránky z tenkých linek (vzhled Kyber, 26. 12. 2026). Šedá kresba je vidět vždy, barevná se rozsvěcí
+// kolem kurzoru (src/skripty/obrazovky.ts) a při příchodu na stránku po čarách dvakrát proběhne signál.
+interface Props { druh: 'ucho' | 'tlampac' | 'kukatko' }
+interface Cara { d: string; silna?: boolean }
+
+const { druh } = Astro.props;
+const c = (x: number) => Number(x.toFixed(1));
+const elipsa = (cx: number, cy: number, rx: number, ry: number, silna = false): Cara =>
+  ({ d: `M${c(cx - rx)} ${c(cy)}a${c(rx)} ${c(ry)} 0 1 0 ${c(2 * rx)} 0a${c(rx)} ${c(ry)} 0 1 0 ${c(-2 * rx)} 0`, silna });
+const vlna = (x: number, y: number, h: number): Cara => ({ d: `M${x} ${y - h}Q${c(x + h * 0.47)} ${y} ${x} ${y + h}` });
+
+function ucho() {
+  const obrys = 'M168 372C150 330 128 292 126 226C124 140 180 84 250 84C326 84 372 142 366 214C362 268 326 288 304 326C286 358 284 404 236 408C204 410 180 396 168 372';
+  const zavit = 'M182 232C180 176 206 140 248 140C292 140 314 174 308 212C302 246 270 252 258 282C250 304 262 322 244 336C232 344 218 338 214 328';
+  return {
+    cary: [
+      ...[62, 112, 168, 214].map((r) => elipsa(246, 240, r, r)),
+      { d: 'M32 240H640M246 10V470M126 20V460M366 20V460M20 84H640M20 408H640M78 72L414 408M414 72L78 408' },
+      vlna(430, 240, 50), vlna(478, 240, 84), vlna(526, 240, 118), vlna(574, 240, 152),
+      { d: obrys, silna: true }, { d: zavit, silna: true },
+    ] as Cara[],
+    signaly: [obrys, zavit, 'M640 240H246'],
+  };
+}
+
+function tlampac() {
+  const paprsky = Array.from({ length: 20 }, (_, i) => {
+    const uhel = (2 * Math.PI * i) / 20;
+    return `M${c(170 + 12 * Math.cos(uhel))} ${c(250 + 28 * Math.sin(uhel))}L${c(400 + 58 * Math.cos(uhel))} ${c(230 + 158 * Math.sin(uhel))}`;
+  });
+  return {
+    cary: [
+      ...paprsky.map((d) => ({ d })),
+      ...[0, 0.18, 0.36, 0.54, 0.72, 0.88].map((t) => elipsa(170 + 230 * t, 250 - 20 * t, 12 + 46 * t, 28 + 130 * t)),
+      { d: 'M20 250H650M400 20V450M110 60V430' },
+      vlna(490, 230, 70), vlna(534, 230, 104), vlna(578, 230, 138),
+      elipsa(400, 230, 58, 158, true), elipsa(400, 230, 22, 62, true),
+      { d: 'M170 222L110 230V272L170 278M150 278L172 372H206L190 270', silna: true },
+    ] as Cara[],
+    signaly: [2, 7, 12, 17].map((i) => paprsky[i]),
+  };
+}
+
+function kukatko() {
+  return {
+    cary: [
+      ...Array.from({ length: 6 }, (_, i) => elipsa(320, 240, 190 * Math.cos((Math.PI * (i + 1)) / 14), 190)),
+      ...[-60, -40, -20, 0, 20, 40, 60].map((stupne) => {
+        const uhel = (stupne * Math.PI) / 180;
+        return elipsa(320, 240 + 190 * Math.sin(uhel), 190 * Math.cos(uhel), 52 * Math.cos(uhel));
+      }),
+      { d: 'M20 240H640M320 10V470' },
+      elipsa(320, 240, 190, 190, true), elipsa(320, 240, 74, 74, true), elipsa(320, 240, 34, 34, true),
+      { d: 'M60 240Q320 -40 580 240Q320 520 60 240Z', silna: true },
+    ] as Cara[],
+    signaly: ['M60 240Q320 -40 580 240', 'M60 240Q320 520 580 240', 'M320 50V430'],
+  };
+}
+
+const { cary, signaly } = { ucho, tlampac, kukatko }[druh]();
+---
+
+<div class="kresba" aria-hidden="true">
+  <svg class="kresba__linky" viewBox="0 0 660 480">{cary.map(({ d, silna }) => <path d={d} class:list={[silna && 'silna']} />)}</svg>
+  <svg class="kresba__svetlo" viewBox="0 0 660 480" data-svit>{cary.map(({ d, silna }) => <path d={d} class:list={[silna && 'silna']} />)}</svg>
+  <svg class="kresba__signaly" viewBox="0 0 660 480">{signaly.map((d) => <path d={d} />)}</svg>
+</div>

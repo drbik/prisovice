@@ -40,12 +40,15 @@ const TYPY_MNOZNE: Record<keyof typeof TYPY_PODNETU, string> = {
       <button type="button" class="filtr" aria-pressed="false" data-filtr="stav" data-hodnota="zodpovezeno">Zodpovězené <span class="filtr__pocet" data-feed-pocet="zodpovezeno"></span></button>
       <button type="button" class="filtr" aria-pressed="false" data-filtr="stav" data-hodnota="ceka">Čekají na odpověď <span class="filtr__pocet" data-feed-pocet="ceka"></span></button>
     </div>
-    <div class="feed__filtr" role="group" aria-label="Typ">
-      <button type="button" class="filtr filtr--typ" aria-pressed="true" data-filtr="typ" data-hodnota="">Všechny typy</button>
-      {Object.entries(TYPY_MNOZNE).map(([typ, nazev]) => (
-        <button type="button" class="filtr filtr--typ" aria-pressed="false" data-filtr="typ" data-hodnota={typ}>{nazev}</button>
-      ))}
-    </div>
+    <details class="feed__typy">
+      <summary>Podle typu</summary>
+      <div class="feed__filtr" role="group" aria-label="Typ">
+        <button type="button" class="filtr filtr--typ" aria-pressed="true" data-filtr="typ" data-hodnota="">Všechny typy</button>
+        {Object.entries(TYPY_MNOZNE).map(([typ, nazev]) => (
+          <button type="button" class="filtr filtr--typ" aria-pressed="false" data-filtr="typ" data-hodnota={typ}>{nazev}</button>
+        ))}
+      </div>
+    </details>
   </div>
 
   <ul class="feed__seznam" data-feed-seznam></ul>

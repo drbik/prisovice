@@ -2,7 +2,7 @@
 
 *Krok 8 z [plánu MVP](plan-mvp.md#krok-8-index-webu-a-odpověď-s-citací). Stav indexu k 15. 11. 2026 (okno 4 roky, OCR obrázků, stará úřední deska, hlavní stránka obce). Tabulka zdrojů níže je ze 13. 11. 2026.*
 
-Index drží text webu obce prisovice.cz a veřejný obsah webu Nezávislých pro Příšovice (karty projektů, Tlampač a podklady). Z něj ucho hledá odpověď na potvrzený dotaz (F-70 až F-76). Do nasazení [hlídání webu](hlidani-webu.md) se index aktualizuje ručně z počítače, potom každou hodinu sám v Cloudflare (rozhodnutí 26. 12. 2026).
+Index drží text webu obce prisovice.cz a veřejný obsah webu Nezávislých pro Příšovice (karty projektů, Tlampač a podklady). Z něj ucho hledá odpověď na potvrzený dotaz (F-70 až F-76). Index aktualizuje [hlídání webu](hlidani-webu.md) každé dvě hodiny od 6 do 22 sám v Cloudflare (rozhodnutí 26. 12. 2026).
 
 ## Co v indexu je
 
@@ -130,7 +130,7 @@ Výsledek: odpověď dostane 12 až 13 ze 15 dotazů (před úpravami 7 z 15). P
 
 ## Jak index obnovit
 
-Po nasazení [hlídání webu](hlidani-webu.md) slouží tento postup jen pro první naplnění a úplnou obnovu. Všechno v něm běží ručně na počítači, ne ve Workeru. K Cloudflare se skripty připojí přes přihlášení Wranglerem (`npx wrangler login`), bez API tokenu.
+Od nasazení [hlídání webu](hlidani-webu.md) slouží tento postup jen pro první naplnění a úplnou obnovu. Všechno v něm běží ručně na počítači, ne ve Workeru. K Cloudflare se skripty připojí přes přihlášení Wranglerem (`npx wrangler login`), bez API tokenu.
 
 1. `npm run index:stahnout`: stáhne robots.txt, sitemapy, data z REST API, stránky, PDF, hlavní stránku prisovice.cz (vždy znovu, mění se bez změny sitemapy) a titulní stránku webu Nezávislých. Posílá nejvýš zhruba jeden požadavek za sekundu s obecným User-Agentem. První běh trval asi 27 minut a poslal 728 požadavků. Druhý běh stáhl 0 souborů a poslal 8 požadavků, protože nic se nezměnilo (datum změny v sitemapě, uložené PDF a ETag titulní stránky).
 2. `npm run index:word`: převede stažené dokumenty Word a ODT na prostý text v UTF-8. Převod dělá nainstalovaný Microsoft Word s vypnutými makry, soubory otevírá jen ke čtení a na konci se zavře. Soubor, který Word hlásí jako poškozený, zkusí otevřít s opravou. Už převedené dokumenty přeskočí.

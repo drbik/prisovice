@@ -11,7 +11,7 @@ import { overitZmizele, zpracovatClanek, zpracovatEobec, zpracovatPrilohu } from
 export const MAX_PRILOH = 150;
 // Víc smazaných dokumentů najednou nevypadá jako běžná úprava webu. Zůstanou a správce dostane zprávu.
 export const MAX_SMAZANYCH = 20;
-// Kratší výpadek správce neruší. Při běhu jednou za hodinu to jsou tři hodiny.
+// Kratší výpadek správce neruší. Při běhu každé dvě hodiny je to asi šest hodin.
 export const NEUSPECHU_DO_UPOZORNENI = 3;
 // Tolik chyb za sebou znamená, že web přestal odpovídat. Zbytek počká na další běh.
 export const CHYB_ZA_SEBOU = 5;
@@ -88,7 +88,7 @@ export async function spustitBeh(p: Prostredi, krok: Krok, id: string): Promise<
     await krok('chyba běhu', async () => {
       const text = hlaska(chyba);
       await p.db.prepare(`UPDATE beh_hlidace SET konec = ?2, stav = 'chyba', souhrn = ?3 WHERE id = ?1`).bind(id, p.ted(), JSON.stringify({ chyba: text })).run();
-      // Stejnou chybu každou hodinu nehlásíme: jen když předchozí běh skončil dobře.
+      // Stejnou chybu při každém běhu nehlásíme: jen když předchozí běh skončil dobře.
       const { results } = await p.db.prepare('SELECT stav FROM beh_hlidace WHERE id <> ?1 ORDER BY zacatek DESC LIMIT 1').bind(id).all<{ stav: string }>();
       if (results[0]?.stav !== 'chyba') await poslat(p, { ...prazdne(), chybaBehu: text });
     });

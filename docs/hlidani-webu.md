@@ -1,10 +1,10 @@
 # Hlídání webu obce
 
-Krok 1 návrhu schváleného 26. 12. 2026. Jedna úloha v Cloudflare každou hodinu zjistí, co se na webu obce změnilo, a rovnou tím doplní databázi Ucha. Počítač k tomu není potřeba, čte jen to, co cloud neumí. **Zatím není nasazeno** (viz [Nasazení](#nasazení)).
+Krok 1 návrhu schváleného 26. 12. 2026. Jedna úloha v Cloudflare každé dvě hodiny od 6 do 22 zjistí, co se na webu obce změnilo, a rovnou tím doplní databázi Ucha. Počítač k tomu není potřeba, čte jen to, co cloud neumí. Nasazeno 26. 12. 2026.
 
 ## Jak běh probíhá
 
-1. **Budík.** Cron Trigger v 17. minutě každé hodiny založí Workflow `prisovicke-ucho-hlidani` v samostatném Workeru `prisovicke-ucho-hlidac`. Dva běhy najednou neprojdou.
+1. **Budík.** Cron Trigger v 17. minutě sudé hodiny od 6 do 22 pražského času (`src/hlidac/rozvrh.ts`) založí Workflow `prisovicke-ucho-hlidani` v samostatném Workeru `prisovicke-ucho-hlidac`. Dva běhy najednou neprojdou.
 2. **Průzkum.** Stáhne sitemapy, výpis úřední desky, RSS rozhlasu a starou desku na e-obec.cz. Datum změny porovná s tabulkou `sledovany_zdroj`. Bez změny je to asi 20 požadavků, s rozestupem jedné sekundy.
 3. **Změněné stránky** (nejvýš 120 za běh) a potom **jejich přílohy** (nejvýš 150 v jednom kole). Zbytek vezme další běh.
 4. **Hlavní stránka obce a web Nezávislých** se čtou pokaždé, zapíše se jen změna.
@@ -41,7 +41,7 @@ Poslední příkaz předá texty do databáze a hlídač je při nejbližším b
 
 ## Zprávy a příkazy správce
 
-Zpráva přijde e-mailem, když zdroj selže třikrát po sobě (jednou, a pak při obnovení), běh spadne, položka opakovaně nejde zpracovat, z webu zmizí najednou víc než 20 dokumentů, nebo něco nového čeká na správce či počítač. Obsahuje jen počty a názvy zdrojů, nikdy název zadržené položky. Bez nastaveného e-mailu je zpráva jen ve Workers Logs.
+Zpráva přijde do Telegramu, když zdroj selže třikrát po sobě (jednou, a pak při obnovení), běh spadne, položka opakovaně nejde zpracovat, z webu zmizí najednou víc než 20 dokumentů, nebo něco nového čeká na správce či počítač. Obsahuje jen počty a názvy zdrojů, nikdy název zadržené položky. Bez nastaveného bota je zpráva jen ve Workers Logs.
 
 Známé omezení: kdyby se úloha vůbec nespustila, zpráva nepřijde. Poslední běh ukáže příkaz `stav`.
 
@@ -64,12 +64,12 @@ Limity ověřené v dokumentaci 26. 12. 2026.
 
 ## Nasazení
 
-Až po výslovném souhlasu Tomáše, přesně v tomto pořadí:
+Úprava kódu hlídače: jen krok 5, po výslovném souhlasu Tomáše. První nasazení proběhlo v tomto pořadí:
 
 1. `npx wrangler d1 migrations apply prisovicke-ucho --remote` přidá tabulky. Stránky Ucha se to nedotkne.
 2. `npm run index:stahnout`, `npm run index:word`, `npm run index:ocr`, `npm run index:zpracovat`.
 3. `npm run index:nahrat` zapíše rozdíly a výchozí stav hlídače. Bez něj by první běhy stahovaly celý web znovu a texty ze skenů by neznaly.
-4. E-mail (může přijít později): odesílací doménu zapnout v Cloudflare Email Service a nastavit `npx wrangler secret put SPRAVCE_EMAIL -c wrangler.hlidac.jsonc` a stejně `ODESILATEL_EMAIL`.
-5. `npm run hlidac:deploy`. Po první celé hodině zkontrolovat `npm run hlidac -- stav`.
+4. Telegram (může přijít později): vlastní bot od @BotFather. Tajné hodnoty vloží Tomáš: `npx wrangler secret put TELEGRAM_TOKEN -c wrangler.hlidac.jsonc` a stejně `TELEGRAM_CHAT` (číslo chatu).
+5. `npm run hlidac:deploy`. Po prvním běhu zkontrolovat `npm run hlidac -- stav`.
 
 Od té chvíle `index:nahrat` odmítne běžet, protože databázi vlastní hlídač. Úplnou obnovu z počítače vynutí `npm run index:nahrat -- --obnovit`.

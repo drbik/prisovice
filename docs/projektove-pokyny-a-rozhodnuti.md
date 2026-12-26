@@ -160,12 +160,12 @@ Cesty jsou relativní ke složce `WEB_Prisovice`. Podrobná mapa je v `docs/obla
 2. Přihlášení a odpovědi přes Telegram.
 3. Přepis řeči, AI úprava do spisovné češtiny, potvrzení textu autorem.
 4. Hledání podobných témat: připojit se, poddotaz, nebo nové téma.
-5. Odpověď z webu prisovice.cz s odkazem na zdroj; index se aktualizuje ručně, po nasazení [hlídání webu](hlidani-webu.md) každou hodinu sám.
+5. Odpověď z webu prisovice.cz s odkazem na zdroj; index aktualizuje [hlídání webu](hlidani-webu.md) každé dvě hodiny od 6 do 22 sám.
 6. Bez odpovědi ze zdroje převezme dotaz správce.
 7. Veřejný seznam témat a odpovědí, hlasování palcem.
 8. Jednoduchá administrace: fronta podle skóre a odpověď.
 
-Do MVP nepatří e-mail, GDPR souhlasy a moderace, zakrytí osobních údajů, ověření pobytu ani pravidelný index. Výjimka schválená 26. 12. 2026: [hlídání webu obce](hlidani-webu.md) v Cloudflare a zprávy správci e-mailem. Nerozšiřuj MVP bez souhlasu.
+Do MVP nepatří e-mail, GDPR souhlasy a moderace, zakrytí osobních údajů, ověření pobytu ani pravidelný index. Výjimka schválená 26. 12. 2026: [hlídání webu obce](hlidani-webu.md) v Cloudflare a zprávy správci do Telegramu. Nerozšiřuj MVP bez souhlasu.
 
 ## Otevřené otázky
 

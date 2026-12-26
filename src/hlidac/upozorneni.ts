@@ -24,3 +24,14 @@ export function sestavitUpozorneni(u: Udalosti): { predmet: string; text: string
   const chyba = u.chybaBehu || u.vypadky.length || u.zastaveneMazani || u.opakovaneChyby;
   return { predmet: chyba ? 'Příšovické ucho: chyba při hlídání webu' : 'Příšovické ucho: zpráva z hlídání webu', text: radky.join('\n\n') };
 }
+
+// Chyba nesmí obsahovat adresu požadavku, je v ní token bota.
+export async function poslatTelegram(token: string, chat: string, text: string, odeslat: typeof fetch = fetch) {
+  const odpoved = await odeslat(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ chat_id: chat, text: text.slice(0, 4000) }),
+    signal: AbortSignal.timeout(20_000),
+  }).catch(() => null);
+  if (!odpoved?.ok) throw new Error(`Telegram zprávu nepřijal (${odpoved?.status ?? 'bez odpovědi'}).`);
+}

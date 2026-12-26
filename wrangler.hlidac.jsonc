@@ -7,8 +7,8 @@
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
 	"workers_dev": false,
 	"preview_urls": false,
-	// Každou hodinu v 17. minutě (UTC, na minutě nezáleží).
-	"triggers": { "crons": ["17 * * * *"] },
+	// Budík v UTC. Běh každé 2 hodiny od 6 do 22 pražského času vybírá src/hlidac/rozvrh.ts.
+	"triggers": { "crons": ["17 4-21 * * *"] },
 	"workflows": [
 		{ "name": "prisovicke-ucho-hlidani", "binding": "HLIDANI", "class_name": "HlidaniWebu" }
 	],
@@ -26,9 +26,6 @@
 	],
 	"vectorize": [
 		{ "binding": "VECTORIZE", "index_name": "prisovicke-ucho-zdroje" }
-	],
-	"send_email": [
-		{ "name": "EMAIL" }
 	],
 	"observability": { "enabled": true }
 }

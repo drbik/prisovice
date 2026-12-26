@@ -3,8 +3,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CHYB_ZA_SEBOU, MAX_SMAZANYCH, spustitBeh, uklidit, uvolnit } from '../src/hlidac/beh';
+import { jeCasBehu } from '../src/hlidac/rozvrh';
 import type { Krok, Prostredi } from '../src/hlidac/typy';
-import { sestavitUpozorneni } from '../src/hlidac/upozorneni';
+import { poslatTelegram, sestavitUpozorneni } from '../src/hlidac/upozorneni';
 import { odkazyDesky, odkazyRss } from '../src/hlidac/pruzkum';
 import { vytvorIndexCloudflare } from '../src/lib/odpovedi/cloudflare';
 import { posouditText, posouditZaznam } from '../nastroje/index/soukromi';
@@ -386,6 +387,21 @@ describe('kopie dokumentů', () => {
 });
 
 describe('drobnosti', () => {
+  it('pošle zprávu do Telegramu a v chybě neprozradí token', async () => {
+    const volani: [string, RequestInit][] = [];
+    await poslatTelegram('tajny', '42', 'Ahoj', (async (url: string, moznosti: RequestInit) => { volani.push([url, moznosti]); return new Response('{}'); }) as typeof fetch);
+    expect(volani[0][0]).toBe('https://api.telegram.org/bottajny/sendMessage');
+    expect(JSON.parse(String(volani[0][1].body))).toEqual({ chat_id: '42', text: 'Ahoj' });
+    const chyba = await poslatTelegram('tajny', '42', 'Ahoj', async () => { throw new Error('bottajny'); }).catch((e: Error) => e.message);
+    expect(chyba).toBe('Telegram zprávu nepřijal (bez odpovědi).');
+  });
+
+  it('běží v sudé hodiny od 6 do 22 pražského času v zimě i v létě', () => {
+    const hodiny = (den: string) => Array.from({ length: 24 }, (_, h) => h).filter((h) => jeCasBehu(Date.parse(`${den}T${String(h).padStart(2, '0')}:17:00Z`)));
+    expect(hodiny('2026-12-26')).toEqual([5, 7, 9, 11, 13, 15, 17, 19, 21]);
+    expect(hodiny('2027-07-01')).toEqual([4, 6, 8, 10, 12, 14, 16, 18, 20]);
+  });
+
   it('čte výpis desky a RSS', () => {
     expect(odkazyDesky('<a href="/urednideska/a/">A</a><a href="https://jinde.cz/urednideska/b/">B</a><a href="/kontakt/">C</a>')).toEqual([`${WEB}/urednideska/a/`]);
     expect(odkazyRss('<rss><channel><link>x</link><item><title>t</title><link>https://prisovice.cz/h/</link></item></channel></rss>')).toEqual(['https://prisovice.cz/h/']);

@@ -53,5 +53,8 @@ export function overitShrnuti(surove: string, zdroj: string): string | null {
   if (posouditText(text).vysledek !== 'v-poradku' || OSOBA.test(text) || JMENO.test(text.replace(NENI_JMENO, 'x'))) return null;
   // Každé číslo musí být i ve zdroji. Model tak nemůže přidat vlastní částku nebo datum.
   const veZdroji = new Set(cislice(zdroj).map(Number));
-  return cislice(text).every((c) => veZdroji.has(Number(c))) ? text : null;
+  // Sken datum často slepí („27.112026“). Celé datum proto stačí najít jako číslice za sebou.
+  const slepeny = zdroj.replace(/[\s.]/g, '');
+  const bezDat = text.replace(/\d{1,2}\.\s?\d{1,2}\.\s?\d{4}/g, (datum) => (slepeny.includes(datum.replace(/[\s.]/g, '')) ? '' : datum));
+  return cislice(bezDat).every((c) => veZdroji.has(Number(c))) ? text : null;
 }

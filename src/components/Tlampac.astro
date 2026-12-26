@@ -1,8 +1,7 @@
 ---
 // Tlampač přenesený z webu Nezávislých (Tomáš 26. 12. 2026). Nové příspěvky patří do src/content/tlampac.
-// Nejnovější zpráva je nahoře, celé texty jsou v rozbalovacích kartách. Mapa (Mapa.astro) v tomhle vzhledu není.
+// Nejnovější zpráva je nahoře, celé texty jsou v rozbalovacích kartách. Mapu Tomáš nechtěl (26. 12. 2026).
 import type { MarkdownInstance } from 'astro';
-import projekty from '../lib/tlampac/projekty';
 import Kresba from './Kresba.astro';
 
 type Hlavicka = { title: string; date: string; project?: string };
@@ -10,10 +9,8 @@ const soubory = import.meta.glob<MarkdownInstance<Hlavicka>>('../content/tlampac
 const datumCesky = new Intl.DateTimeFormat('cs-CZ', { dateStyle: 'long', timeZone: 'UTC' });
 const prispevky = Object.entries(soubory).map(([cesta, soubor]) => {
   const id = cesta.split('/').pop()!.replace(/\.md$/, '');
-  const { title, date, project: slug } = soubor.frontmatter;
-  const projekt = slug ? projekty[slug] : undefined;
-  if (slug && !projekt) throw new Error(`Tlampač: příspěvek „${id}“ odkazuje na neznámý projekt.`);
-  return { id, title, date, datum: datumCesky.format(new Date(date)), projekt, soubor, Content: soubor.Content };
+  const { title, date, project } = soubor.frontmatter;
+  return { id, title, date, datum: datumCesky.format(new Date(date)), project, soubor, Content: soubor.Content };
 }).sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
 
 const [nejnovejsi] = prispevky;
@@ -39,7 +36,7 @@ const perex = nejnovejsi?.soubor.rawContent().trim().split(/\r?\n\s*\r?\n/)[0].r
 
   <h2>Všechny zprávy</h2>
   <div class="tlampac__zpravy">
-    {prispevky.map(({ id, title, date, datum, projekt, Content }) => (
+    {prispevky.map(({ id, title, date, datum, project, Content }) => (
       <article class="svit" id={`prispevek-${id}`} aria-labelledby={`titulek-${id}`}>
         <details>
           <summary>
@@ -48,7 +45,7 @@ const perex = nejnovejsi?.soubor.rawContent().trim().split(/\r?\n\s*\r?\n/)[0].r
           </summary>
           <div class="tlampac__text"><Content /></div>
           <p class="tlampac__odkazy">
-            {projekt && <a href={`https://nezavisli-prisovice.cz/#${projekt.id}`}>Karta projektu</a>}
+            {project && <a href={`https://nezavisli-prisovice.cz/#${project}`}>Karta projektu</a>}
             <a href={`#prispevek-${id}`} aria-label={`Odkaz na příspěvek ${title}`}>Odkaz na příspěvek</a>
           </p>
         </details>

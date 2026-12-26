@@ -32,6 +32,11 @@ const web = 'https://nezavisli-prisovice.cz/';
         <a class={`barva--${o.id}`} href={o.adresa} data-cil={o.id} data-titulek={o.titulek} aria-current={o.id === start ? 'page' : undefined}>{o.nazev}</a>
       ))}
     </nav>
+    <button class="vzhled" type="button" data-vzhled-prepnout hidden>
+      <svg class="vzhled__slunce" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8" /></svg>
+      <svg class="vzhled__mesic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2Z" /></svg>
+      <span data-vzhled-popis>Světlý vzhled</span>
+    </button>
   </header>
   <main class="obrazovky" data-start={start}>
     {obrazovky.map((o, i) => {
@@ -76,4 +81,5 @@ const web = 'https://nezavisli-prisovice.cz/';
     })}
   </main>
   <script src="../skripty/obrazovky.ts"></script>
+  <script src="../skripty/vzhled.ts"></script>
 </Zaklad>

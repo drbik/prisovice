@@ -2,9 +2,11 @@
 
 ## Aktuálně
 
-Pracovní větev `claude/hlavni-stranka-akce` nese indexaci hlavní stránky jako zdroje pozvánek a opravu cest na `C:\Users\tomas\Projekty\WEB_Prisovice`. Je commitnutá, zatím nepushnutá a nesloučená. Další krok: po zveřejnění příspěvku na webu obnovit index podle [docs/index-zdroju.md](docs/index-zdroju.md). Podklad zadání je v [docs/zadani-krok-8.md](docs/zadani-krok-8.md) a sled zkoušek v [plánu MVP](docs/plan-mvp.md).
+Krok 1 návrhu [hlídání webu obce](docs/hlidani-webu.md) je hotový a místně ověřený na větvi `claude/hlidani-webu`. Vychází z `claude/hlavni-stranka-akce`, obě větve jsou nepushnuté a nesloučené. **Nenasazeno, ostrá D1 ani Vectorize se nezměnily.** Další krok: souhlas Tomáše a postup v oddílu [Nasazení](docs/hlidani-webu.md#nasazení). Pak krok 2, feed Novinky z tabulky `polozka_feedu`. Podklad zadání indexu je v [docs/zadani-krok-8.md](docs/zadani-krok-8.md) a sled zkoušek v [plánu MVP](docs/plan-mvp.md).
 
 ## Deník
+
+- 26. 12. 2026 · Hlídání webu (krok 1): Worker `prisovicke-ucho-hlidac` s Cron Triggerem a Workflow, společná logika indexu v `nastroje/index/sestaveni.ts`, `index:nahrat` už index nemaže. Ověřeno: 317 testů, `astro check` a build bez chyb, kontrola ukázek zelená. Běh z výchozího stavu proti živému webu (jen čtení) nechal 584 z 585 dokumentů beze změny a odstranil jeden, dražební vyhlášku, kterou starší pravidlo propustilo. Ten samý běh prošel i ve `wrangler dev` s místní D1. Neověřeno, protože to jde až v Cloudflare: Workers AI (embeddingy, převod `.docx`), zápis do Vectorize a odeslání e-mailu. Ukázka 16 a otázka Q10 míří na nový soubor zápisu rady ze 17. 9. 2026 (obec opravila číslo na 14/2026).
 
 - 26. 12. 2026 · Na pokyn Tomáše nasazeno (verze ec3d0ab5): prisovice.drbik.cz má dvě obrazovky vedle sebe, Ucho na / a Tlampač na /tlampac/. /ucho neexistuje. Příspěvky Tlampače pro tuto adresu jsou v src/content/tlampac (kopie z webu, nový příspěvek se přidává sem; web má dál svůj Tlampač), místa na mapě v src/lib/tlampac/projekty.ts. Nepřenesené: tlačítko pro chat s podklady a analytika. Necommitnuto. Další krok: společná databáze pro Tlampač a Ucho; index Ucha čte Tlampač stále z webu.
 

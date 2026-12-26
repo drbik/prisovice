@@ -1,0 +1,34 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	// Hlídání webu obce a aktualizace databáze Ucha (docs/hlidani-webu.md). Samostatný Worker bez veřejné adresy.
+	"name": "prisovicke-ucho-hlidac",
+	"main": "src/hlidac/worker.ts",
+	"compatibility_date": "2026-11-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"workers_dev": false,
+	"preview_urls": false,
+	// Každou hodinu v 17. minutě (UTC, na minutě nezáleží).
+	"triggers": { "crons": ["17 * * * *"] },
+	"workflows": [
+		{ "name": "prisovicke-ucho-hlidani", "binding": "HLIDANI", "class_name": "HlidaniWebu" }
+	],
+	// Čtení dlouhého PDF potřebuje víc než výchozích 30 sekund procesoru.
+	"limits": { "cpu_ms": 300000 },
+	"ai": { "binding": "AI" },
+	// Schválně bez "remote": místní zkouška pracuje s místní databází, nikdy s ostrou.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "prisovicke-ucho",
+			"database_id": "d9353105-ae6e-4f08-9d53-facea130d326",
+			"migrations_dir": "migrations"
+		}
+	],
+	"vectorize": [
+		{ "binding": "VECTORIZE", "index_name": "prisovicke-ucho-zdroje" }
+	],
+	"send_email": [
+		{ "name": "EMAIL" }
+	],
+	"observability": { "enabled": true }
+}

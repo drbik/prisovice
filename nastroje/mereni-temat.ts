@@ -12,7 +12,7 @@ import { UKAZKOVA_TEMATA } from '../src/lib/temata/temata';
 import { kosinus } from '../src/lib/vzkazy/podobnost';
 import type { OdpovedVzkazu } from '../src/lib/vzkazy/typy';
 import { pripojitCloudflare } from './index/cloudflare';
-import { SLOZKA_DAT } from './index/nastaveni';
+import { SLOZKA_DAT } from './index/slozka';
 
 // Ceník Workers AI (developers.cloudflare.com/workers-ai/platform/pricing, 13. 11. 2026), neurony za milion tokenů.
 const NEURONY = {

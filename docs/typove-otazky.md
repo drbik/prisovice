@@ -72,7 +72,7 @@ Zdroj: [Závěrečný účet obce za rok 2025](https://prisovice.cz/wp-content/u
 
 **Q10** „Dává obec něco rodičům, když se jim narodí dítě?“
 Očekává se: dar 5 000 Kč na dítě při vítání občánků.
-Zdroj: [Zápis č. 13/2026 z jednání rady obce konaného dne 17.09.2026](https://prisovice.cz/wp-content/uploads/2026/09/anonymiz-rada-2026-09-17.pdf), zveřejněno 24. 9. 2026.
+Zdroj: [Zápis č. 14/2026 z jednání rady obce konaného dne 17.09.2026](https://prisovice.cz/wp-content/uploads/2026/09/anonymiz-rada-2026-09-17-1.pdf), zveřejněno 24. 9. 2026.
 
 ## S odpovědí z webu obce i z karet
 

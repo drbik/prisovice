@@ -19,6 +19,9 @@
     "index:ocr": "tsx nastroje/index/ocr.ts",
     "index:zpracovat": "tsx nastroje/index/zpracovat.ts",
     "index:nahrat": "tsx nastroje/index/nahrat.ts",
+    "index:predat": "tsx nastroje/index/predat.ts",
+    "hlidac": "tsx nastroje/hlidac.ts",
+    "hlidac:deploy": "wrangler deploy -c wrangler.hlidac.jsonc",
     "eval:odpovedi": "tsx nastroje/index/vyhodnotit.ts"
   },
   "dependencies": {

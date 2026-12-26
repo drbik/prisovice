@@ -1,6 +1,6 @@
 // Rozšíření indexu z 10. 11. 2026 (se souhlasem Tomáše): text z dokumentů Word a ODT a text rozpoznaný OCR
 // ze skenů. Tady jsou jen čisté funkce, převod samotný dělají Word a OCR ve Windows (word.ps1, ocr.ps1).
-import { spojitRadky } from './pdf';
+import { spojitRadky } from './pdf-text';
 
 const RIDICI_ZNAKY = /[\u0000-\u0008\u000e-\u001f\u007f]/g;
 

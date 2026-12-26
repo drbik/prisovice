@@ -27,7 +27,7 @@ export function sestavitUpozorneni(u: Udalosti): { predmet: string; text: string
   return { predmet: chyba ? 'Příšovické ucho: chyba při hlídání webu' : 'Příšovické ucho: zpráva z hlídání webu', text: radky.join('\n\n') };
 }
 
-export interface Novinka { url: string; typ: TypPolozkyFeedu; nazev: string }
+export interface Novinka { url: string; typ: TypPolozkyFeedu; nazev: string; shrnuti?: string | null }
 
 const SKUPINY: [TypPolozkyFeedu, string][] = [
   ['rozhlas', 'Rozhlas'], ['aktualita', 'Aktuality'], ['uredni-deska', 'Úřední deska'], ['rada', 'Zápisy rady'],
@@ -47,7 +47,7 @@ export function sestavitNovinky(novinky: Novinka[]): Zprava | null {
   vypis: for (const [typ, nadpis] of SKUPINY) {
     for (const [i, n] of novinky.filter((x) => x.typ === typ).entries()) {
       const nazev = n.nazev.length > 200 ? `${n.nazev.slice(0, 199)}…` : n.nazev;
-      const radek = `${i ? '' : `${text ? '\n' : ''}${nadpis}\n`}• ${nazev}\n  `;
+      const radek = `${i ? '' : `${text ? '\n' : ''}${nadpis}\n`}• ${nazev}\n${n.shrnuti ? `  O čem to je (automaticky): ${n.shrnuti}\n` : ''}  `;
       if (odkazy.length === MAX_NOVINEK || text.length + radek.length + TEXT_ODKAZU.length > MAX_ZNAKU_NOVINEK) break vypis;
       text += radek;
       odkazy.push({ od: text.length, delka: TEXT_ODKAZU.length, url: n.url });

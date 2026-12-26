@@ -12,6 +12,8 @@ export interface Prostredi {
   textPdf(data: Uint8Array): Promise<StranaPdf[]>;
   // Převod .docx a .odt na Markdown. null, když převod není k dispozici nebo soubor nepřečte.
   naMarkdown(nazev: string, data: Uint8Array): Promise<string | null>;
+  // Odpověď jazykového modelu na pokyn pro shrnutí. Prázdný text, když model není k dispozici.
+  generovat(zpravy: { role: 'system' | 'user'; content: string }[]): Promise<string>;
   upozornit(zprava: Zprava): Promise<void>;
   ted(): string;
 }

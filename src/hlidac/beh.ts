@@ -5,6 +5,7 @@ import { zpracovatNezavisle, zpracovatUvod } from './prehledy';
 import { MAX_POKUSU, prozkoumat, type Pruzkum, type Ukol } from './pruzkum';
 import type { Krok, Prostredi, TypZdroje } from './typy';
 import { prikazZdroje } from './uloziste';
+import { overitShrnuti, textPolozky, zpravyShrnuti } from './shrnuti';
 import { sestavitNovinky, sestavitUpozorneni, type Novinka, type Udalosti } from './upozorneni';
 import { overitZmizele, zpracovatClanek, zpracovatEobec, zpracovatPrilohu } from './zpracovani';
 
@@ -83,6 +84,9 @@ export async function spustitBeh(p: Prostredi, krok: Krok, id: string): Promise<
     const uklid = await krok('úklid', () => uklidit(p));
     souhrn.smazano = uklid.smazano;
     await krok('závěr', () => ukoncit(p, id, zacatek, souhrn, vPoradku, uklid.zastaveno));
+    for (const [i, novinka] of (await krok('ke shrnutí', () => keShrnuti(p))).entries()) {
+      await krok(`shrnutí ${i + 1}`, () => shrnout(p, novinka));
+    }
     await krok('novinky', () => ohlasitNovinky(p));
     return souhrn;
   } catch (chyba) {
@@ -166,11 +170,38 @@ export async function uvolnit(db: Prostredi['db'], url: string) {
   return true;
 }
 
+// Víc shrnutí jeden běh nedělá, další novinky odejdou bez nich.
+export const MAX_SHRNUTI_BEHU = 20;
+const LIMIT_SHRNUTI_MS = 60_000;
+
+async function keShrnuti(p: Prostredi) {
+  const { results } = await p.db.prepare(`SELECT url, nazev, datum FROM polozka_feedu WHERE stav = 'zverejneno' AND ohlaseno IS NULL AND shrnuti IS NULL
+      AND typ IN ('uredni-deska', 'rada', 'zastupitelstvo', 'rozhlas') ORDER BY datum DESC, url LIMIT ?1`).bind(MAX_SHRNUTI_BEHU).all<{ url: string; nazev: string; datum: string | null }>();
+  return results.map(({ url, nazev, datum }) => ({ url, nazev, datum }));
+}
+
+// Nepovedené shrnutí zprávu nezdrží ani neshodí běh.
+async function shrnout(p: Prostredi, { url, nazev, datum }: { url: string; nazev: string; datum: string | null }) {
+  let casovac: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const zdroj = await textPolozky(p.db, url);
+    if (!zdroj) return;
+    const limit = new Promise<never>((_, zamitnout) => { casovac = setTimeout(() => zamitnout(new Error('model neodpověděl včas')), LIMIT_SHRNUTI_MS); });
+    // Rok zveřejnění platí jako doložený: ve skenu bývá zkomolený.
+    const shrnuti = overitShrnuti(await Promise.race([p.generovat(zpravyShrnuti(nazev, zdroj)), limit]), `${nazev}\n${datum?.slice(0, 4) ?? ''}\n${zdroj}`);
+    if (shrnuti) await p.db.prepare('UPDATE polozka_feedu SET shrnuti = ?2 WHERE url = ?1').bind(url, shrnuti).run();
+  } catch (chyba) {
+    console.error('Shrnutí se nepovedlo:', hlaska(chyba));
+  } finally {
+    clearTimeout(casovac);
+  }
+}
+
 // Položka se může zveřejnit až v pozdějším běhu (čeká na přílohu, na správce). Proto rozhoduje značka u položky, ne čas,
 // a zapíše se až po odeslání.
 async function ohlasitNovinky(p: Prostredi) {
   try {
-    const { results } = await p.db.prepare(`SELECT url, typ, nazev FROM polozka_feedu WHERE stav = 'zverejneno' AND ohlaseno IS NULL ORDER BY datum DESC, url`).all<Novinka>();
+    const { results } = await p.db.prepare(`SELECT url, typ, nazev, shrnuti FROM polozka_feedu WHERE stav = 'zverejneno' AND ohlaseno IS NULL ORDER BY datum DESC, url`).all<Novinka>();
     const zprava = sestavitNovinky(results);
     if (!zprava) return;
     await p.upozornit(zprava);

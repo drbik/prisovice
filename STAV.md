@@ -2,13 +2,15 @@
 
 ## Aktuálně
 
-[Hlídání webu obce](docs/hlidani-webu.md) (krok 1 návrhu) od 26. 12. 2026 běží v ostrém provozu: Worker `prisovicke-ucho-hlidac`, každé dvě hodiny od 6 do 22. Kód je na větvi `claude/hlidani-webu`, která vychází z `claude/hlavni-stranka-akce`. Obě větve jsou nepushnuté a nesloučené. Zprávy správci chodí do Telegramu (@PrisoviceBot). Další krok: souhlas Tomáše s migracemi 0005 a 0006 a novým nasazením hlídače, potom přijde po kontrole i zpráva o novinkách se shrnutím. Pak krok 2, feed Novinky z tabulky `polozka_feedu`. Podklad zadání indexu je v [docs/zadani-krok-8.md](docs/zadani-krok-8.md) a sled zkoušek v [plánu MVP](docs/plan-mvp.md).
+[Hlídání webu obce](docs/hlidani-webu.md) (krok 1 návrhu) od 26. 12. 2026 běží v ostrém provozu: Worker `prisovicke-ucho-hlidac`, každé dvě hodiny od 6 do 22. Kód je na větvi `claude/hlidani-webu`, která vychází z `claude/hlavni-stranka-akce`. Obě větve jsou nepushnuté a nesloučené. Zprávy správci chodí do Telegramu (@PrisoviceBot). Po kontrole přijde i zpráva o novinkách se shrnutím. Další krok: ověřit první skutečnou zprávu o novince. Pak krok 2, feed Novinky z tabulky `polozka_feedu`. Podklad zadání indexu je v [docs/zadani-krok-8.md](docs/zadani-krok-8.md) a sled zkoušek v [plánu MVP](docs/plan-mvp.md).
 
 ## Nápady (neschválené)
 
 - 26. 12. 2026 · Veřejný kanál v Telegramu s novinkami z webu obce, nápad Tomáše. Psal by do něj @PrisoviceBot jako správce kanálu. Návrh pravidel: jen nové položky se stavem `zverejneno` a s odkazem na původní stránku; chyby, zadržené položky a práce pro počítač zůstanou v soukromém chatu; popis kanálu řekne, že nejde o oficiální kanál obce. Doporučený postup: nejdřív pár týdnů sledovat novinky v soukromém chatu, potom rozhodnout. Je to rozšíření MVP, před prací je nutný souhlas Tomáše.
 
 ## Deník
+
+- 26. 12. 2026 · Se souhlasem Tomáše nasazeny migrace 0005 a 0006 a hlídač se zprávami o novinkách (verze 147ac7d1, kód bf747c9). Všech 466 dosavadních položek je označených jako ohlášené, obě tajemství Telegramu zůstala. Ruční běh v ostrém provozu skončil za 30 s bez chyby a bez novinek. Skutečná zpráva o novince a shrnutí v ostrém běhu se ověří při první změně webu, spuštění rozvrhem ve 22:17.
 
 - 26. 12. 2026 · Zpráva o novinkách má formátovanou podobu (`sendRichMessage`) podle ukázky, kterou Tomáš viděl. Když ji Telegram odmítne (4xx), pošle se prostá, po výpadku ne. Slovo „automaticky“ u shrnutí Tomáš nechce. Model čte až 20 000 znaků. Nalezená chyba: PDF vložená do prohlížeče v rámu (`iframe`, 10 stránek obce) index neviděl. Nové už hlídač vezme, starých deset stránek se doplní, až se změní, nebo při novém sestavení indexu na počítači. Nenasazeno, čeká na souhlas s migracemi 0005 a 0006.
 

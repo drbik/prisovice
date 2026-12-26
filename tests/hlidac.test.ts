@@ -375,7 +375,7 @@ describe('předání z počítače a výchozí stav', () => {
 });
 
 describe('zprávy o novinkách', () => {
-  const novinky = () => zpravy.filter((z) => z.predmet.includes('nové na webu obce'));
+  const novinky = () => zpravy.filter((z) => z.predmet.includes('Nové na webu obce'));
   const NOVA = `${WEB}/2026/12/jarmark/`;
   const pridat = () => web.stranky.set(NOVA, { typ: 'post', lastmod: '2026-12-26T12:00:00Z', nazev: 'Pozvánka na jarmark', text: VETA });
 
@@ -385,7 +385,9 @@ describe('zprávy o novinkách', () => {
     pridat();
     web.stranky.set(AKTUALITA, { ...web.stranky.get(AKTUALITA)!, lastmod: '2026-12-26T12:00:00Z', text: `${VETA} Nově i bioodpad.` });
     await beh();
-    expect(novinky()).toEqual([{ predmet: 'Příšovické ucho: nové na webu obce (1)', text: 'Aktuality\n• Pozvánka na jarmark\n  Otevřít na webu obce', odkazy: [{ od: 34, delka: 20, url: NOVA }] }]);
+    expect(novinky()).toHaveLength(1);
+    expect(novinky()[0]).toMatchObject({ predmet: 'Nové na webu obce (1)', text: '📰 Aktuality\n• Pozvánka na jarmark\n  Otevřít na webu obce', odkazy: [{ od: 37, delka: 20, url: NOVA }] });
+    expect(novinky()[0].html).toBe(`<h1>Nové na webu obce (1)</h1><h3>📰 Aktuality</h3><p><b>Pozvánka na jarmark</b><br/><a href="${NOVA}">Otevřít na webu obce</a></p>`);
     await beh();
     expect(novinky()).toHaveLength(1);
   });
@@ -420,7 +422,7 @@ describe('zprávy o novinkách', () => {
     expect(dotazy.some((d) => d.includes('schválila opravu chodníku'))).toBe(true);
     expect(dotazy.some((d) => d.includes('Název: Svoz odpadu'))).toBe(false);
     const { text, odkazy } = novinky()[0];
-    expect(text).toContain('rady obce\n  O čem to je (automaticky): Oprava chodníku u školy.\n  Otevřít na webu obce');
+    expect(text).toContain('rady obce\n  Oprava chodníku u školy.\n  Otevřít na webu obce');
     expect(odkazy!.every((o) => text.slice(o.od, o.od + o.delka) === 'Otevřít na webu obce')).toBe(true);
     expect(feed(ZAPIS).shrnuti).toBe('Oprava chodníku u školy.');
   });
@@ -429,7 +431,7 @@ describe('zprávy o novinkách', () => {
     p.generovat = async () => { throw new Error('model nejde'); };
     await beh();
     expect(novinky()[0].text).toContain('Zápis č. 20/2026');
-    expect(novinky()[0].text).not.toContain('automaticky');
+    expect(novinky()[0].text).toContain('rady obce\n  Otevřít');
   });
 
   it('kontrola shrnutí propustí jen doložený text bez osobních údajů', () => {
@@ -438,7 +440,8 @@ describe('zprávy o novinkách', () => {
     expect(overitShrnuti('Rozpočtové opatření Mikroregionu Jizera na opravy cest.', zdroj)).not.toBeNull();
     expect(overitShrnuti('Žádost o informace k ohňostroji dne 27. 11. 2026.', 'Ohňostroj konaný dne 27.112026.')).not.toBeNull();
     expect(overitShrnuti('Žádost o informace k ohňostroji dne 28. 11. 2026.', 'Ohňostroj konaný dne 27.112026.')).toBeNull();
-    for (const spatne of ['Oprava chodníku za 2 000 000 Kč.', 'Žádost Jana Nováka o opravu chodníku.', 'Jan Novák žádá o opravu chodníku.', 'Žádost pana starosty o opravu.', 'Rada schválila platový výměr za 1 250 000 Kč.',
+    expect(overitShrnuti('Oprava chodníku v části obce Na Cecilce.', zdroj)).not.toBeNull();
+    for (const spatne of ['Na Jana Nováka byla podána stížnost.', 'Firma Jan Novák opraví chodník.', 'Oprava chodníku za 2 000 000 Kč.', 'Žádost Jana Nováka o opravu chodníku.', 'Jan Novák žádá o opravu chodníku.', 'Žádost pana starosty o opravu.', 'Rada schválila platový výměr za 1 250 000 Kč.',
       'Oprava chodníku u domu čp. 1250.', 'Více na www.example.com k opravě.', 'NEVIM', 'NEVIM, z textu to nejde poznat.', 'x'.repeat(281)]) expect(overitShrnuti(spatne, zdroj), spatne).toBeNull();
   });
 
@@ -457,7 +460,7 @@ describe('zprávy o novinkách', () => {
   it('odpověď dá hned pod žádost se stejným číslem jednacím', () => {
     const n = (nazev: string) => ({ url: `${WEB}/${nazev.length}/`, typ: 'uredni-deska' as const, nazev });
     const { text, odkazy } = sestavitNovinky([n('Odpověď na žádost, čj. 1869/2026/OU/60.1'), n('Záměr obce čj. 1782/2026/OU/254'), n('Žádost o informace, čj. 1869/2026/OU/60.1')])!;
-    expect(text.split('\n').filter((r) => !r.includes('Otevřít'))).toEqual(['Úřední deska', '• Žádost o informace, čj. 1869/2026/OU/60.1', '• Odpověď na žádost, čj. 1869/2026/OU/60.1', '  Patří k žádosti výše.', '• Záměr obce čj. 1782/2026/OU/254']);
+    expect(text.split('\n').filter((r) => !r.includes('Otevřít'))).toEqual(['📋 Úřední deska', '• Žádost o informace, čj. 1869/2026/OU/60.1', '• Odpověď na žádost, čj. 1869/2026/OU/60.1', '• Záměr obce čj. 1782/2026/OU/254']);
     expect(odkazy!.every((o) => text.slice(o.od, o.od + o.delka) === 'Otevřít na webu obce')).toBe(true);
   });
 
@@ -476,11 +479,15 @@ describe('zprávy o novinkách', () => {
   });
 
   it('dlouhý seznam zkrátí a řekne kolik chybí', () => {
-    const { predmet, text } = sestavitNovinky(Array.from({ length: 100 }, (_, i) => ({ url: `${WEB}/zprava-${i}/`, typ: 'aktualita' as const, nazev: `Zpráva ${i} ${'x'.repeat(300)}` })))!;
+    const { predmet, text, html } = sestavitNovinky(Array.from({ length: 100 }, (_, i) => ({ url: `${WEB}/zprava-${i}/`, typ: 'aktualita' as const, nazev: `Zpráva ${i} ${'x'.repeat(300)}` })))!;
     expect(predmet.length + text.length).toBeLessThan(4000);
     const uvedeno = text.split('•').length - 1;
     expect(text).toContain(`A další položky na webu obce: ${100 - uvedeno}.`);
     expect(sestavitNovinky(Array.from({ length: 200 }, (_, i) => ({ url: `${WEB}/${i}/`, typ: 'rozhlas' as const, nazev: 'X' })))!.odkazy!.length).toBeLessThanOrEqual(100);
+    expect(html!.split('<p><b>').length - 1).toBe(100);
+    const obri = sestavitNovinky(Array.from({ length: 400 }, (_, i) => ({ url: `${WEB}/${i}/`, typ: 'rada' as const, nazev: 'x'.repeat(300), shrnuti: 'y'.repeat(280) })))!.html!;
+    expect(obri.replace(/<[^>]+>/g, '').length).toBeLessThan(32_768);
+    expect(obri).toContain('A další položky na webu obce: ');
     expect(sestavitNovinky([])).toBeNull();
   });
 });
@@ -504,18 +511,45 @@ describe('kopie dokumentů', () => {
 });
 
 describe('drobnosti', () => {
-  it('pošle zprávu do Telegramu a v chybě neprozradí token', async () => {
-    const volani: [string, RequestInit][] = [];
-    const zprava = sestavitNovinky([{ url: 'https://prisovice.cz/a/', typ: 'rozhlas', nazev: 'Hlášení 📢 <odpad> & svoz' }])!;
-    await poslatTelegram('tajny', '42', zprava, (async (url: string, moznosti: RequestInit) => { volani.push([url, moznosti]); return new Response('{}'); }) as typeof fetch);
-    expect(volani[0][0]).toBe('https://api.telegram.org/bottajny/sendMessage');
-    const telo = JSON.parse(String(volani[0][1].body));
-    expect(telo.text).toBe('Příšovické ucho: nové na webu obce (1)\n\nRozhlas\n• Hlášení 📢 <odpad> & svoz\n  Otevřít na webu obce');
-    const [odkaz] = telo.entities;
-    expect(odkaz).toMatchObject({ type: 'text_link', url: 'https://prisovice.cz/a/' });
-    expect(telo.text.slice(odkaz.offset, odkaz.offset + odkaz.length)).toBe('Otevřít na webu obce');
-    const chyba = await poslatTelegram('tajny', '42', { predmet: 'A', text: 'B' }, async () => { throw new Error('bottajny'); }).catch((e: Error) => e.message);
-    expect(chyba).toBe('Telegram zprávu nepřijal (bez odpovědi).');
+  describe('odeslání do Telegramu', () => {
+    const zprava = sestavitNovinky([{ url: 'https://prisovice.cz/a/?x=1&y="2"', typ: 'rozhlas', nazev: 'Hlášení 📢 <odpad> & svoz', shrnuti: 'Svoz <b>odpadu</b>.' }])!;
+    const poslat = async (stavy: (number | Error)[], co: Zprava = zprava) => {
+      const volani: { metoda: string; telo: Record<string, any> }[] = [];
+      const chyba = await poslatTelegram('tajny', '42', co, (async (url: string, moznosti: RequestInit) => {
+        volani.push({ metoda: url.replace('https://api.telegram.org/bottajny/', ''), telo: JSON.parse(String(moznosti.body)) });
+        const stav = stavy.shift()!;
+        if (stav instanceof Error) throw stav;
+        return new Response('{}', { status: stav });
+      }) as typeof fetch).then(() => null, (e: Error) => e.message);
+      return { volani, chyba };
+    };
+
+    it('pošle formátovanou zprávu a cizí text v ní nic nerozbije', async () => {
+      const { volani, chyba } = await poslat([200]);
+      expect(chyba).toBeNull();
+      expect(volani).toEqual([{ metoda: 'sendRichMessage', telo: { chat_id: '42', rich_message: { html: zprava.html } } }]);
+      expect(zprava.html).toContain('<b>Hlášení 📢 &lt;odpad&gt; &amp; svoz</b><br/>Svoz &lt;b&gt;odpadu&lt;/b&gt;.<br/><a href="https://prisovice.cz/a/?x=1&amp;y=&quot;2&quot;">');
+    });
+
+    it('když ji Telegram odmítne, pošle prostou se správnými odkazy', async () => {
+      const { volani, chyba } = await poslat([400, 200]);
+      expect(chyba).toBeNull();
+      expect(volani.map((v) => v.metoda)).toEqual(['sendRichMessage', 'sendMessage']);
+      const { text, entities: [odkaz] } = volani[1].telo;
+      expect(text.slice(odkaz.offset, odkaz.offset + odkaz.length)).toBe('Otevřít na webu obce');
+    });
+
+    it('po výpadku prostou neposílá a v chybě neprozradí token', async () => {
+      for (const stav of [new Error('bottajny'), 500, 429]) {
+        const { volani, chyba } = await poslat([stav]);
+        expect(volani).toHaveLength(1);
+        expect(chyba).toMatch(/^Telegram zprávu nepřijal \((bez odpovědi|500|429)\)\.$/);
+      }
+    });
+
+    it('provozní zprávu posílá jako prostou', async () => {
+      expect((await poslat([200], { predmet: 'A', text: 'B' })).volani[0]).toMatchObject({ metoda: 'sendMessage', telo: { text: 'A\n\nB' } });
+    });
   });
 
   it('běží v sudé hodiny od 6 do 22 pražského času v zimě i v létě', () => {

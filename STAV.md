@@ -10,6 +10,8 @@
 
 ## Deník
 
+- 26. 12. 2026 · Zpráva o novinkách má formátovanou podobu (`sendRichMessage`) podle ukázky, kterou Tomáš viděl. Když ji Telegram odmítne (4xx), pošle se prostá, po výpadku ne. Slovo „automaticky“ u shrnutí Tomáš nechce. Model čte až 20 000 znaků. Nalezená chyba: PDF vložená do prohlížeče v rámu (`iframe`, 10 stránek obce) index neviděl. Nové už hlídač vezme, starých deset stránek se doplní, až se změní, nebo při novém sestavení indexu na počítači. Nenasazeno, čeká na souhlas s migracemi 0005 a 0006.
+
 - 26. 12. 2026 · Shrnutí novinek zpřesněno podle Tomáše: až dvě věty, u žádosti na co se kdo ptá, u odpovědi co obec odpověděla, obě pod sebou podle čísla jednacího. Kontrola nově zahazuje i platy a model má druhý pokus. Zkouška na 32 skutečných položkách: shrnutí má 26 z 28, které mají text. Nenasazeno, čeká na souhlas s migracemi 0005 a 0006.
 
 - 26. 12. 2026 · Na přání Tomáše zpráva o novinkách jednou větou řekne, o čem dokument je (`src/hlidac/shrnuti.ts`, migrace `0006_shrnuti_novinek.sql`). Zkouška na 32 skutečných položkách od 1. 10. 2026 (jen čtení ostré D1): použitelná věta u 25, bez textu 4, zahozené kontrolou 3. Nenasazeno. Verze bez shrnutí je commit 88a0c8e. Veřejný kanál by před zveřejněním shrnutí potřeboval přísnější kontrolu osobních údajů.

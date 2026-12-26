@@ -20,7 +20,8 @@ export interface Prostredi {
 
 // Část textu, která je klikací. Pozice jsou v jednotkách UTF-16, stejně jako v JavaScriptu i v Telegramu.
 export interface OdkazVTextu { od: number; delka: number; url: string }
-export interface Zprava { predmet: string; text: string; odkazy?: OdkazVTextu[] }
+// `html` je formátovaná podoba celé zprávy i s nadpisem. Text je záloha, když ji Telegram odmítne.
+export interface Zprava { predmet: string; text: string; odkazy?: OdkazVTextu[]; html?: string }
 
 // Jeden krok běhu. Ve Workflow má vlastní opakování a výsledek se uloží, v testech se funkce jen zavolá.
 export type Krok = <T>(nazev: string, prace: () => Promise<T>) => Promise<T>;

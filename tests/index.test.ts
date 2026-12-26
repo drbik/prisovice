@@ -35,6 +35,8 @@ describe('stránky webu obce (8.4)', () => {
     expect(clanek?.text).not.toContain('Drbohlav');
     expect(clanek?.text).not.toContain('alert');
     expect(clanek?.dokumenty).toEqual([{ url: 'https://prisovice.cz/wp-content/uploads/2026/10/vyluka.pdf', text: 'Jízdní řád' }]);
+    const vRamu = rozebratClanek('<article id="post-1"><h1 class="entry-title">Informace</h1><div class="art-postcontent"><iframe src="https://prisovice.cz/wp-content/plugins/pdfjs-viewer-shortcode/pdfjs/web/viewer.php?file=https://prisovice.cz/wp-content/uploads/2026/12/a.pdf&#038;attachment_id=1#zoom=auto"></iframe><iframe src="https://www.youtube.com/embed/x"></iframe></div></article>', 'https://prisovice.cz/urednideska/a/');
+    expect(vRamu?.dokumenty).toEqual([{ url: 'https://prisovice.cz/wp-content/uploads/2026/12/a.pdf', text: '' }]);
   });
 
   it('najde obrázky v obsahu v plné velikosti (OCR pozvánek, 13. 11. 2026)', () => {

@@ -29,16 +29,16 @@ export function sestavitUpozorneni(u: Udalosti): { predmet: string; text: string
 
 export interface Novinka { url: string; typ: TypPolozkyFeedu; nazev: string; shrnuti?: string | null }
 
-const SKUPINY: [TypPolozkyFeedu, string][] = [
-  ['rozhlas', 'Rozhlas'], ['aktualita', 'Aktuality'], ['uredni-deska', 'Úřední deska'], ['rada', 'Zápisy rady'],
-  ['zastupitelstvo', 'Zápisy zastupitelstva'], ['stranka', 'Stránky'], ['dokument', 'Dokumenty'],
+const SKUPINY: [TypPolozkyFeedu, string, string][] = [
+  ['rozhlas', '📢', 'Rozhlas'], ['aktualita', '📰', 'Aktuality'], ['uredni-deska', '📋', 'Úřední deska'], ['rada', '🏛️', 'Zápisy rady'],
+  ['zastupitelstvo', '🗳️', 'Zápisy zastupitelstva'], ['stranka', '🌐', 'Stránky'], ['dokument', '📄', 'Dokumenty'],
 ];
 // Číslo jednací spojuje žádost s odpovědí: „čj. 1869/2026/OU/60.1“.
 const cisloJednaci = (nazev: string) => /(?<!\p{L})č\.?\s?j\.?:?\s*(\d+\/\d{4}[\p{L}\d/.]*)/iu.exec(nazev)?.[1].replace(/\.$/, '').toUpperCase() ?? null;
 
 // Položky se stejným číslem jednacím dá pod sebe, žádost první. Ostatní pořadí nemění.
-function seradit(novinky: Novinka[]): (Novinka & { kZadosti?: boolean })[] {
-  const vysledek: (Novinka & { kZadosti?: boolean })[] = [];
+function seradit(novinky: Novinka[]): Novinka[] {
+  const vysledek: Novinka[] = [];
   const hotove = new Set<Novinka>();
   for (const n of novinky) {
     if (hotove.has(n)) continue;
@@ -47,45 +47,84 @@ function seradit(novinky: Novinka[]): (Novinka & { kZadosti?: boolean })[] {
     const zadosti = skupina.filter((x) => /^\s*žádost/i.test(x.nazev));
     for (const x of [...zadosti, ...skupina.filter((y) => !zadosti.includes(y))]) {
       hotove.add(x);
-      vysledek.push({ ...x, kZadosti: zadosti.length > 0 && /^\s*odpověď/i.test(x.nazev) });
+      vysledek.push(x);
     }
   }
   return vysledek;
 }
 
-// Telegram dovolí 4096 znaků. Rezerva je na nadpis a závěrečný řádek.
-const MAX_ZNAKU_NOVINEK = 3700;
-// Telegram bere nejvýš 100 odkazů v jedné zprávě.
-const MAX_NOVINEK = 90;
+// Prostá zpráva má v Telegramu limit 4096 znaků a 100 odkazů, formátovaná 32 768 znaků a 500 bloků. Všude je rezerva.
+const MAX_ZNAKU_TEXTU = 3700;
+const MAX_POLOZEK_TEXTU = 90;
+const MAX_ZNAKU_HTML = 28_000;
+const MAX_POLOZEK_HTML = 200;
 const TEXT_ODKAZU = 'Otevřít na webu obce';
 
-// Druhá zpráva: co na webu přibylo. Volající do ní smí dát jen zveřejněné položky, zadržené nikdy.
-export function sestavitNovinky(novinky: Novinka[]): Zprava | null {
-  if (!novinky.length) return null;
+const zkratit = (nazev: string) => (nazev.length > 200 ? `${nazev.slice(0, 199)}…` : nazev);
+const escapovat = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const zbytek = (pocet: number) => `A další položky na webu obce: ${pocet}.`;
+
+interface Skupina { smajlik: string; nadpis: string; polozky: Novinka[] }
+
+function novinkyHtml(skupiny: Skupina[], pocet: number) {
+  let znaku = 0;
+  let uvedeno = 0;
+  const casti: string[] = [];
+  vypis: for (const { smajlik, nadpis, polozky } of skupiny) {
+    for (const [i, n] of polozky.entries()) {
+      const nazev = zkratit(n.nazev);
+      znaku += nazev.length + (n.shrnuti?.length ?? 0) + TEXT_ODKAZU.length;
+      if (znaku > MAX_ZNAKU_HTML || uvedeno === MAX_POLOZEK_HTML) break vypis;
+      if (!i) casti.push(`${casti.length ? '<hr/>' : ''}<h3>${smajlik} ${nadpis}</h3>`);
+      casti.push(`<p><b>${escapovat(nazev)}</b><br/>${n.shrnuti ? `${escapovat(n.shrnuti)}<br/>` : ''}<a href="${escapovat(n.url)}">${TEXT_ODKAZU}</a></p>`);
+      uvedeno += 1;
+    }
+  }
+  return `<h1>Nové na webu obce (${pocet})</h1>${casti.join('')}${uvedeno < pocet ? `<hr/><p>${zbytek(pocet - uvedeno)}</p>` : ''}`;
+}
+
+function novinkyText(skupiny: Skupina[], pocet: number) {
   let text = '';
   const odkazy: OdkazVTextu[] = [];
-  vypis: for (const [typ, nadpis] of SKUPINY) {
-    for (const [i, n] of seradit(novinky.filter((x) => x.typ === typ)).entries()) {
-      const nazev = n.nazev.length > 200 ? `${n.nazev.slice(0, 199)}…` : n.nazev;
-      const radek = `${i ? '' : `${text ? '\n' : ''}${nadpis}\n`}• ${nazev}\n${n.kZadosti ? '  Patří k žádosti výše.\n' : ''}${n.shrnuti ? `  O čem to je (automaticky): ${n.shrnuti}\n` : ''}  `;
-      if (odkazy.length === MAX_NOVINEK || text.length + radek.length + TEXT_ODKAZU.length > MAX_ZNAKU_NOVINEK) break vypis;
+  vypis: for (const { smajlik, nadpis, polozky } of skupiny) {
+    for (const [i, n] of polozky.entries()) {
+      const radek = `${i ? '' : `${text ? '\n' : ''}${smajlik} ${nadpis}\n`}• ${zkratit(n.nazev)}\n${n.shrnuti ? `  ${n.shrnuti}\n` : ''}  `;
+      if (odkazy.length === MAX_POLOZEK_TEXTU || text.length + radek.length + TEXT_ODKAZU.length > MAX_ZNAKU_TEXTU) break vypis;
       text += radek;
       odkazy.push({ od: text.length, delka: TEXT_ODKAZU.length, url: n.url });
       text += `${TEXT_ODKAZU}\n`;
     }
   }
-  if (odkazy.length < novinky.length) text += `\nA další položky na webu obce: ${novinky.length - odkazy.length}.`;
-  return { predmet: `Příšovické ucho: nové na webu obce (${novinky.length})`, text: text.trimEnd(), odkazy };
+  if (odkazy.length < pocet) text += `\n${zbytek(pocet - odkazy.length)}`;
+  return { text: text.trimEnd(), odkazy };
 }
 
-// Chyba nesmí obsahovat adresu požadavku, je v ní token bota.
-export async function poslatTelegram(token: string, chat: string, { predmet, text, odkazy = [] }: Zprava, odeslat: typeof fetch = fetch) {
-  const zacatek = `${predmet}\n\n`;
-  const odpoved = await odeslat(`https://api.telegram.org/bot${token}/sendMessage`, {
+// Druhá zpráva: co na webu přibylo. Volající do ní smí dát jen zveřejněné položky, zadržené nikdy.
+export function sestavitNovinky(novinky: Novinka[]): Zprava | null {
+  if (!novinky.length) return null;
+  const skupiny = SKUPINY.map(([typ, smajlik, nadpis]) => ({ smajlik, nadpis, polozky: seradit(novinky.filter((n) => n.typ === typ)) })).filter((s) => s.polozky.length);
+  return { predmet: `Nové na webu obce (${novinky.length})`, ...novinkyText(skupiny, novinky.length), html: novinkyHtml(skupiny, novinky.length) };
+}
+
+// Formátovaná zpráva, a když ji Telegram odmítne jako chybnou (4xx), prostá. Po výpadku nebo vypršení času se prostá
+// neposílá: formátovaná mohla dorazit a přišly by obě. Chyba nesmí obsahovat adresu požadavku, je v ní token bota.
+export async function poslatTelegram(token: string, chat: string, { predmet, text, odkazy = [], html }: Zprava, odeslat: typeof fetch = fetch) {
+  const zavolat = async (metoda: string, telo: Record<string, unknown>) => (await odeslat(`https://api.telegram.org/bot${token}/${metoda}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ chat_id: chat, text: (zacatek + text).slice(0, 4000), entities: odkazy.map((o) => ({ type: 'text_link', offset: zacatek.length + o.od, length: o.delka, url: o.url })), link_preview_options: { is_disabled: true } }),
+    body: JSON.stringify({ chat_id: chat, ...telo }),
     signal: AbortSignal.timeout(20_000),
-  }).catch(() => null);
-  if (!odpoved?.ok) throw new Error(`Telegram zprávu nepřijal (${odpoved?.status ?? 'bez odpovědi'}).`);
+  }).catch(() => null))?.status ?? 0;
+
+  let stav = html ? await zavolat('sendRichMessage', { rich_message: { html } }) : 400;
+  if (stav >= 400 && stav < 500 && stav !== 429) {
+    if (html) console.error(`Telegram formátovanou zprávu odmítl (${stav}), posílá se prostá.`);
+    const zacatek = `${predmet}\n\n`;
+    stav = await zavolat('sendMessage', {
+      text: (zacatek + text).slice(0, 4000),
+      entities: odkazy.map((o) => ({ type: 'text_link', offset: zacatek.length + o.od, length: o.delka, url: o.url })),
+      link_preview_options: { is_disabled: true },
+    });
+  }
+  if (stav !== 200) throw new Error(`Telegram zprávu nepřijal (${stav || 'bez odpovědi'}).`);
 }

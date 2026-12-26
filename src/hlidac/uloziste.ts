@@ -60,7 +60,7 @@ export interface PolozkaFeedu {
 export function prikazFeedu(db: VazbaD1, p: PolozkaFeedu, ted: string, skutecnaZmena: boolean): PrikazD1 {
   return db.prepare(`INSERT INTO polozka_feedu (url, typ, nazev, datum, zmena, stav, duvod, nalezeno, zmeneno, ohlaseno)
       VALUES (?1, ?2, ?3, ?4, CASE WHEN ?9 = 1 THEN 'zmenena' ELSE 'nova' END, ?5, ?6, ?7, ?7, CASE WHEN ?9 = 1 THEN ?7 END)
-      ON CONFLICT (url) DO UPDATE SET typ = ?2, nazev = ?3, datum = ?4, stav = ?5, duvod = ?6,
+      ON CONFLICT (url) DO UPDATE SET typ = ?2, nazev = ?3, datum = ?4, stav = ?5, duvod = ?6, shrnuti = CASE WHEN ?8 = 1 THEN NULL ELSE shrnuti END,
         zmena = CASE WHEN ?8 = 1 THEN 'zmenena' ELSE zmena END, zmeneno = CASE WHEN ?8 = 1 THEN ?7 ELSE zmeneno END`)
     .bind(p.url, p.typ, p.nazev, p.datum, p.stav, p.duvod ?? null, ted, skutecnaZmena ? 1 : 0, p.znamaDrive ? 1 : 0);
 }

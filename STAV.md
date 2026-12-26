@@ -2,13 +2,15 @@
 
 ## Aktuálně
 
-[Hlídání webu obce](docs/hlidani-webu.md) (krok 1 návrhu) od 26. 12. 2026 běží v ostrém provozu: Worker `prisovicke-ucho-hlidac`, každé dvě hodiny od 6 do 22. Kód je na větvi `claude/hlidani-webu`, která vychází z `claude/hlavni-stranka-akce`. Obě větve jsou nepushnuté a nesloučené. Zprávy správci chodí do Telegramu (@PrisoviceBot). Další krok: souhlas Tomáše s migrací 0005 a novým nasazením hlídače, potom přijde po kontrole i zpráva o novinkách. Pak krok 2, feed Novinky z tabulky `polozka_feedu`. Podklad zadání indexu je v [docs/zadani-krok-8.md](docs/zadani-krok-8.md) a sled zkoušek v [plánu MVP](docs/plan-mvp.md).
+[Hlídání webu obce](docs/hlidani-webu.md) (krok 1 návrhu) od 26. 12. 2026 běží v ostrém provozu: Worker `prisovicke-ucho-hlidac`, každé dvě hodiny od 6 do 22. Kód je na větvi `claude/hlidani-webu`, která vychází z `claude/hlavni-stranka-akce`. Obě větve jsou nepushnuté a nesloučené. Zprávy správci chodí do Telegramu (@PrisoviceBot). Další krok: souhlas Tomáše s migracemi 0005 a 0006 a novým nasazením hlídače, potom přijde po kontrole i zpráva o novinkách se shrnutím. Pak krok 2, feed Novinky z tabulky `polozka_feedu`. Podklad zadání indexu je v [docs/zadani-krok-8.md](docs/zadani-krok-8.md) a sled zkoušek v [plánu MVP](docs/plan-mvp.md).
 
 ## Nápady (neschválené)
 
 - 26. 12. 2026 · Veřejný kanál v Telegramu s novinkami z webu obce, nápad Tomáše. Psal by do něj @PrisoviceBot jako správce kanálu. Návrh pravidel: jen nové položky se stavem `zverejneno` a s odkazem na původní stránku; chyby, zadržené položky a práce pro počítač zůstanou v soukromém chatu; popis kanálu řekne, že nejde o oficiální kanál obce. Doporučený postup: nejdřív pár týdnů sledovat novinky v soukromém chatu, potom rozhodnout. Je to rozšíření MVP, před prací je nutný souhlas Tomáše.
 
 ## Deník
+
+- 26. 12. 2026 · Na přání Tomáše zpráva o novinkách jednou větou řekne, o čem dokument je (`src/hlidac/shrnuti.ts`, migrace `0006_shrnuti_novinek.sql`). Zkouška na 32 skutečných položkách od 1. 10. 2026 (jen čtení ostré D1): použitelná věta u 25, bez textu 4, zahozené kontrolou 3. Nenasazeno. Verze bez shrnutí je commit 88a0c8e. Veřejný kanál by před zveřejněním shrnutí potřeboval přísnější kontrolu osobních údajů.
 
 - 26. 12. 2026 · Bot @PrisoviceBot založen, tajné hodnoty jsou ve Workeru a zkušební zpráva dorazila (potvrdil Tomáš). Na jeho přání doplněna zpráva o nových položkách hned po kontrole, migrace `0005_ohlasene_novinky.sql`. Místně ověřeno (324 testů), nenasazeno.
 

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { CHYB_ZA_SEBOU, MAX_SMAZANYCH, spustitBeh, uklidit, uvolnit } from '../src/hlidac/beh';
 import { jeCasBehu } from '../src/hlidac/rozvrh';
 import type { Krok, Prostredi, Zprava } from '../src/hlidac/typy';
+import { overitShrnuti } from '../src/hlidac/shrnuti';
 import { poslatTelegram, sestavitNovinky, sestavitUpozorneni } from '../src/hlidac/upozorneni';
 import { odkazyDesky, odkazyRss } from '../src/hlidac/pruzkum';
 import { vytvorIndexCloudflare } from '../src/lib/odpovedi/cloudflare';
@@ -65,6 +66,8 @@ let d1: ReturnType<typeof vytvorD1>;
 let vectorize: ReturnType<typeof vytvorVectorize>;
 let p: Prostredi;
 let zpravy: Zprava[];
+let dotazy: string[];
+let odpovedModelu: string;
 let spocitano: string[];
 let cislo: number;
 
@@ -94,6 +97,8 @@ beforeEach(() => {
   d1 = vytvorD1();
   vectorize = vytvorVectorize();
   zpravy = [];
+  dotazy = [];
+  odpovedModelu = '';
   spocitano = [];
   cislo = 0;
   p = {
@@ -103,6 +108,7 @@ beforeEach(() => {
     stahovac: web,
     textPdf,
     naMarkdown: async (_nazev, data) => new TextDecoder().decode(data),
+    generovat: async (z) => { dotazy.push(z[1].content); return odpovedModelu; },
     upozornit: async (z) => { zpravy.push(z); },
     ted: web.ted,
   };
@@ -406,6 +412,32 @@ describe('zprávy o novinkách', () => {
     await uvolnit(d1.db, url);
     await beh();
     expect(novinky()[0].odkazy!.map((o) => o.url)).toEqual([url]);
+  });
+
+  it('k zápisu přidá shrnutí z textu přílohy, aktualitu neshrnuje', async () => {
+    odpovedModelu = 'Oprava chodníku u školy.';
+    await beh();
+    expect(dotazy.some((d) => d.includes('schválila opravu chodníku'))).toBe(true);
+    expect(dotazy.some((d) => d.includes('Název: Svoz odpadu'))).toBe(false);
+    const { text, odkazy } = novinky()[0];
+    expect(text).toContain('rady obce\n  O čem to je (automaticky): Oprava chodníku u školy.\n  Otevřít na webu obce');
+    expect(odkazy!.every((o) => text.slice(o.od, o.od + o.delka) === 'Otevřít na webu obce')).toBe(true);
+    expect(feed(ZAPIS).shrnuti).toBe('Oprava chodníku u školy.');
+  });
+
+  it('když model selže nebo si vymýšlí, položka odejde bez shrnutí', async () => {
+    p.generovat = async () => { throw new Error('model nejde'); };
+    await beh();
+    expect(novinky()[0].text).toContain('Zápis č. 20/2026');
+    expect(novinky()[0].text).not.toContain('automaticky');
+  });
+
+  it('kontrola shrnutí propustí jen doložený text bez osobních údajů', () => {
+    const zdroj = 'Obec Příšovice opraví chodník za 1.250.000 Kč do 30. 6. 2027.';
+    expect(overitShrnuti('„Oprava chodníku za 1 250 000 Kč do 30. 6. 2027.“', zdroj)).toBe('Oprava chodníku za 1 250 000 Kč do 30. 6. 2027.');
+    expect(overitShrnuti('Rozpočtové opatření Mikroregionu Jizera na opravy cest.', zdroj)).not.toBeNull();
+    for (const spatne of ['Oprava chodníku za 2 000 000 Kč.', 'Žádost Jana Nováka o opravu chodníku.', 'Jan Novák žádá o opravu chodníku.', 'Žádost pana starosty o opravu.',
+      'Oprava chodníku u domu čp. 1250.', 'Více na www.example.com k opravě.', 'NEVIM', 'NEVIM, z textu to nejde poznat.', 'x'.repeat(171)]) expect(overitShrnuti(spatne, zdroj), spatne).toBeNull();
   });
 
   it('neodeslanou zprávu pošle při dalším běhu', async () => {

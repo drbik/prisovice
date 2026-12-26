@@ -43,7 +43,9 @@ Poslední příkaz předá texty do databáze a hlídač je při nejbližším b
 
 Zpráva přijde do Telegramu, když zdroj selže třikrát po sobě (jednou, a pak při obnovení), běh spadne, položka opakovaně nejde zpracovat, z webu zmizí najednou víc než 20 dokumentů, nebo něco nového čeká na správce či počítač. Obsahuje jen počty a názvy zdrojů.
 
-Hned po kontrole přijde i zpráva o tom, co na webu nově přibylo: název a pod ním klikací „Otevřít na webu obce“, seskupené podle typu. Hlásí se jen nové položky ve stavu `zverejneno`, každá jednou (sloupec `ohlaseno`). Úpravy starších stránek se nehlásí a název ani adresa zadržené položky se neposílá nikdy. Když nic nepřibylo, zpráva nepřijde. Bez nastaveného bota je zpráva jen ve Workers Logs.
+Hned po kontrole přijde i zpráva o tom, co na webu nově přibylo: název a pod ním klikací „Otevřít na webu obce“, seskupené podle typu. Hlásí se jen nové položky ve stavu `zverejneno`, každá jednou (sloupec `ohlaseno`). Úpravy starších stránek se nehlásí a název ani adresa zadržené položky se neposílá nikdy. Když nic nepřibylo, zpráva nepřijde.
+
+U úřední desky, zápisů a hlášení rozhlasu zpráva obsahuje i větu „O čem to je (automaticky)“. Píše ji jazykový model (Gemma 4, stejný jako pro odpovědi) z textu, který už je v databázi. Kontrola v `src/hlidac/shrnuti.ts` ji zahodí, když obsahuje číslo, které není ve zdroji, možné jméno člověka, adresu nebo odkaz. Položka pak odejde bez ní, stejně jako když text chybí nebo model neodpoví. Nejvýš 20 shrnutí za běh, jedno stojí řádově desítky neuronů z 10 000 denně v ceně. Kontrola jmen je jen odhad podle velkých písmen: pro veřejný kanál by nestačila. Bez nastaveného bota je zpráva jen ve Workers Logs.
 
 Známé omezení: kdyby se úloha vůbec nespustila, zpráva nepřijde. Poslední běh ukáže příkaz `stav`.
 

@@ -2,9 +2,11 @@
 
 ## Aktuálně
 
-[Hlídání webu obce](docs/hlidani-webu.md) (krok 1 návrhu) od 26. 12. 2026 běží v ostrém provozu: Worker `prisovicke-ucho-hlidac`, každé dvě hodiny od 6 do 22. Kód je na větvi `claude/hlidani-webu`, která vychází z `claude/hlavni-stranka-akce`. Obě větve jsou nepushnuté a nesloučené. Další krok: Tomáš založí bota a vloží `TELEGRAM_TOKEN` a `TELEGRAM_CHAT`, do té doby jsou zprávy jen ve Workers Logs. Pak krok 2, feed Novinky z tabulky `polozka_feedu`. Podklad zadání indexu je v [docs/zadani-krok-8.md](docs/zadani-krok-8.md) a sled zkoušek v [plánu MVP](docs/plan-mvp.md).
+[Hlídání webu obce](docs/hlidani-webu.md) (krok 1 návrhu) od 26. 12. 2026 běží v ostrém provozu: Worker `prisovicke-ucho-hlidac`, každé dvě hodiny od 6 do 22. Kód je na větvi `claude/hlidani-webu`, která vychází z `claude/hlavni-stranka-akce`. Obě větve jsou nepushnuté a nesloučené. Zprávy správci chodí do Telegramu (@PrisoviceBot). Další krok: souhlas Tomáše s migrací 0005 a novým nasazením hlídače, potom přijde po kontrole i zpráva o novinkách. Pak krok 2, feed Novinky z tabulky `polozka_feedu`. Podklad zadání indexu je v [docs/zadani-krok-8.md](docs/zadani-krok-8.md) a sled zkoušek v [plánu MVP](docs/plan-mvp.md).
 
 ## Deník
+
+- 26. 12. 2026 · Bot @PrisoviceBot založen, tajné hodnoty jsou ve Workeru a zkušební zpráva dorazila (potvrdil Tomáš). Na jeho přání doplněna zpráva o nových položkách hned po kontrole, migrace `0005_ohlasene_novinky.sql`. Místně ověřeno (324 testů), nenasazeno.
 
 - 26. 12. 2026 · Na pokyn Tomáše nasazeno hlídání webu (verze d2775f88): migrace 0004, `index:nahrat` (smazána jen dražební vyhláška, 584 dokumentů), Worker. První běh spuštěný ručně skončil za 32 s bez chyby. Spuštění budíkem, embeddingy a zápis do Vectorize z hlídače se ověří při prvním běhu podle rozvrhu a první změně webu. Stránka Ucha se znovu nenasazovala, oprava odkazu v ukázce 16 proto na webu ještě není.
 

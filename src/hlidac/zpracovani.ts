@@ -139,6 +139,7 @@ export async function zpracovatClanek(p: Prostredi, ukol: Extract<Ukol, { druh: 
       nazev: clanek.nazev,
       datum: typ === 'stranka' ? rest?.modified.slice(0, 10) ?? lastmod?.slice(0, 10) ?? ted.slice(0, 10) : datum,
       stav: vPoradku ? 'zpracovava-se' : 'zadrzeno',
+      znamaDrive: typ === 'stranka' && Boolean(puvodni) && puvodni?.stav !== 'nove',
       duvod: posudek.vysledek === 'v-poradku' ? null : posudek.duvod,
     }, ted, zmena && Boolean(puvodni?.otisk))] : []),
   ]);

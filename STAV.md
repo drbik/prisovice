@@ -4,11 +4,21 @@
 
 [Hlídání webu obce](docs/hlidani-webu.md) (krok 1 návrhu) od 26. 12. 2026 běží v ostrém provozu: Worker `prisovicke-ucho-hlidac`, každé dvě hodiny od 6 do 22. Kód je na větvi `claude/hlidani-webu`, která vychází z `claude/hlavni-stranka-akce`. Obě větve jsou nepushnuté a nesloučené. Zprávy správci chodí do Telegramu (@PrisoviceBot). Po kontrole přijde i zpráva o novinkách se shrnutím. Další krok: ověřit první skutečnou zprávu o novince. Krok 2, feed **Kukátko** (`/kukatko/`), od 26. 12. 2026 běží na prisovice.drbik.cz (verze bd54caf2). Kód je na větvi `claude/kukatko`, od 26. 12. 2026 na GitHubu (veřejný repozitář), nesloučený. Commity hlídače mají na této větvi jiné hashe než na místní `claude/hlidani-webu`. Tu nepushovat, navazovat na `claude/kukatko`. Další nasazení webu musí vycházet z ní, jinak Kukátko zmizí. Ukazuje všechny zveřejněné položky i ze starších let (rozhodl Tomáš 26. 12. 2026). Zbývá design a ověření první skutečné novinky se shrnutím. Podklad zadání indexu je v [docs/zadani-krok-8.md](docs/zadani-krok-8.md) a sled zkoušek v [plánu MVP](docs/plan-mvp.md).
 
+**Nový vzhled a návrat k původnímu** (Tomáš 26. 12. 2026): nový vzhled vzniká jen na větvi `claude/novy-vzhled`. Původní je pod značkou `vzhled-puvodni` (kód 4f2abb6, živá verze bd54caf2-078d-4e84-b9b3-a304911b48ed). Pravidla:
+
+- Na této větvi měnit jen vzhled: žádné migrace, změny D1, odpovědí ani hlídače. Obsah a opravy dávat do samostatných commitů, aby šel vzhled odebrat zvlášť.
+- Před nasazením ukázat Tomášovi místně. Nasadit jen na jeho výslovný pokyn a sem zapsat verzi, která běžela těsně předtím.
+- Návrat hned po nasazení: `npx wrangler rollback <předchozí verze>`. Data v D1 se nemění.
+- Pozdější návrat: vzít zpět jen commity vzhledu (`git revert`) a nasadit znovu. Samotné přepnutí verze by vrátilo i příspěvky Tlampače a opravy přidané mezitím, protože jsou součástí kódu.
+- Po návratu tuto větev znovu nenasazovat, dokud Tomáš neřekne.
+
 ## Nápady (neschválené)
 
 - 26. 12. 2026 · Veřejný kanál v Telegramu s novinkami z webu obce, nápad Tomáše. Psal by do něj @PrisoviceBot jako správce kanálu. Návrh pravidel: jen nové položky se stavem `zverejneno` a s odkazem na původní stránku; chyby, zadržené položky a práce pro počítač zůstanou v soukromém chatu; popis kanálu řekne, že nejde o oficiální kanál obce. Doporučený postup: nejdřív pár týdnů sledovat novinky v soukromém chatu, potom rozhodnout. Je to rozšíření MVP, před prací je nutný souhlas Tomáše.
 
 ## Deník
+
+- 26. 12. 2026 · Claude: šest návrhů redesignu prisovice.drbik.cz (Nahlas a čitelně, Rozhovor, Vývěska, Rozhlas, Rejstřík a na přání Tomáše Denní přehled, odlehčená verze vzhledu aidailybrief.ai), každý pro počítač i telefon: https://claude.ai/artifact/VMDzWcgmpN2mvFhT8aQvbF (soukromé plátno Tomáše). Zadání Tomáše: vzhled musí být úplně odlišný od nezavisli-prisovice.cz a v každém případě zůstane rolování stránek do strany s jasným oddělením stránek (sloupce vedle sebe odmítl jako nepřehledné). Líbí se mu efekty supabase.com, „trochu cyber“: na plátně je k tomu sedmý návrh „Kyber“. Tím se mění starší pravidlo „barvy a písma podle webu“ v podkladech a v PRD, přepsat ho až po výběru směru. Přístupnost živého webu: Tab prochází i skryté obrazovky, Tlampač a Kukátko nemají vlastní `main`, rámeček fokusu má na zeleném pozadí kontrast 2,5 : 1, filtry mají 36 px a přepínač obrazovek 34 px na výšku. Kód beze změny. Další krok: Tomáš vybere směr.
 
 - 26. 12. 2026 · Na pokyn Tomáše nasazeno Kukátko (verze bd54caf2, kód 4f2abb6), jen Worker `prisovicke-ucho`, bez migrace. Ověřeno na ostré adrese: všech 402 zveřejněných položek a 3 příspěvky Tlampače, žádná z 64 nezveřejněných, vzhled na šířce 1280 a 375 px. První sekundy po nasazení vracelo `/api/kukatko` 404, než se verze rozšířila. Předchozí verze pro návrat: ec3d0ab5.
 

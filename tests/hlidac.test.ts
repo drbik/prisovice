@@ -436,6 +436,8 @@ describe('zprávy o novinkách', () => {
     const zdroj = 'Obec Příšovice opraví chodník za 1.250.000 Kč do 30. 6. 2027.';
     expect(overitShrnuti('„Oprava chodníku za 1 250 000 Kč do 30. 6. 2027.“', zdroj)).toBe('Oprava chodníku za 1 250 000 Kč do 30. 6. 2027.');
     expect(overitShrnuti('Rozpočtové opatření Mikroregionu Jizera na opravy cest.', zdroj)).not.toBeNull();
+    expect(overitShrnuti('Žádost o informace k ohňostroji dne 27. 11. 2026.', 'Ohňostroj konaný dne 27.112026.')).not.toBeNull();
+    expect(overitShrnuti('Žádost o informace k ohňostroji dne 28. 11. 2026.', 'Ohňostroj konaný dne 27.112026.')).toBeNull();
     for (const spatne of ['Oprava chodníku za 2 000 000 Kč.', 'Žádost Jana Nováka o opravu chodníku.', 'Jan Novák žádá o opravu chodníku.', 'Žádost pana starosty o opravu.',
       'Oprava chodníku u domu čp. 1250.', 'Více na www.example.com k opravě.', 'NEVIM', 'NEVIM, z textu to nejde poznat.', 'x'.repeat(171)]) expect(overitShrnuti(spatne, zdroj), spatne).toBeNull();
   });

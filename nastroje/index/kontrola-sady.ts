@@ -3,7 +3,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { Usek, ZdrojovyDokument } from '../../src/lib/odpovedi/typy';
-import { SLOZKA_DAT } from './nastaveni';
+import { SLOZKA_DAT } from './slozka';
 import { nacistJson } from './spolecne';
 
 const sada = JSON.parse(await fs.readFile('tests/data/typove-otazky.json', 'utf8')) as {

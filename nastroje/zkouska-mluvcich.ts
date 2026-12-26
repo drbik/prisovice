@@ -8,7 +8,7 @@ import { KLICE_MLUVCICH } from '../src/lib/odpovedi/mluvci';
 import { VERZE_PROMPTU_STYLU, podkladOdpovedi, prepsatVzkaz, prevypravet, type PodkladPrevypraveni } from '../src/lib/odpovedi/styl';
 import { UKAZKOVA_TEMATA } from '../src/lib/temata/temata';
 import { pripojitCloudflare } from './index/cloudflare';
-import { SLOZKA_DAT } from './index/nastaveni';
+import { SLOZKA_DAT } from './index/slozka';
 import { ulozitJson } from './index/spolecne';
 
 const VYCHOZI = ['ukazka-01', 'ukazka-03', 'ukazka-08', 'ukazka-10', 'ukazka-15'];

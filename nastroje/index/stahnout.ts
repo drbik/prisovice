@@ -9,13 +9,13 @@ import {
   MAX_OBRAZKU_CLANKU,
   OKNO_OD,
   OKNO_OD_MESIC,
-  SLOZKA_DAT,
   VYPISOVE_STRANKY,
   WEB_EOBEC,
   WEB_NEZAVISLYCH,
   WEB_OBCE,
   jeRizeniSoukromeOsoby,
 } from './nastaveni';
+import { SLOZKA_DAT } from './slozka';
 import { precistDeskuEobec } from './eobec';
 import { odkazyPodkladu } from './nezavisli';
 import { precistRobots, vytvorStahovac } from './sit';

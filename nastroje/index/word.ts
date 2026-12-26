@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { SLOZKA_DAT } from './nastaveni';
+import { SLOZKA_DAT } from './slozka';
 import { formatPrilohy, nacistJson, souborStavu, souborTextuWordu, ulozitJson, type StavStazeni, type ZaznamSeznamu } from './spolecne';
 
 const stav = await nacistJson<StavStazeni>(souborStavu(), { html: {}, pdf: {}, karty: null });

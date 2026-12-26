@@ -6,6 +6,7 @@ export interface Stazeno {
   status: number;
   hlavicky: Headers;
   bajty: Uint8Array;
+  prilisVelke?: boolean;
 }
 
 const pockat = (ms: number) => new Promise((hotovo) => setTimeout(hotovo, ms));
@@ -15,7 +16,8 @@ export function vytvorStahovac({ rozestupMs = ROZESTUP_MS, pokusu = 3 } = {}) {
   let konecPosledniho = 0;
   let pocet = 0;
 
-  async function stahnout(url: string, hlavicky: Record<string, string> = {}): Promise<Stazeno> {
+  // Soubor větší než `maxB` se nestahuje celý: vrátí se s prázdným tělem a příznakem `prilisVelke`.
+  async function stahnout(url: string, hlavicky: Record<string, string> = {}, maxB = Infinity): Promise<Stazeno> {
     for (let pokus = 1; ; pokus += 1) {
       const cekat = konecPosledniho + rozestupMs - Date.now();
       if (cekat > 0) await pockat(cekat);
@@ -26,6 +28,11 @@ export function vytvorStahovac({ rozestupMs = ROZESTUP_MS, pokusu = 3 } = {}) {
           redirect: 'follow',
           signal: AbortSignal.timeout(180_000),
         });
+        if (Number(odpoved.headers.get('content-length') ?? 0) > maxB) {
+          await odpoved.body?.cancel();
+          konecPosledniho = Date.now();
+          return { adresa: odpoved.url || url, status: odpoved.status, hlavicky: odpoved.headers, bajty: new Uint8Array(), prilisVelke: true };
+        }
         const bajty = new Uint8Array(await odpoved.arrayBuffer());
         konecPosledniho = Date.now();
         if (odpoved.status >= 500 && pokus < pokusu) {
@@ -43,6 +50,8 @@ export function vytvorStahovac({ rozestupMs = ROZESTUP_MS, pokusu = 3 } = {}) {
 
   return { stahnout, pocetPozadavku: () => pocet };
 }
+
+export type Stahovac = ReturnType<typeof vytvorStahovac>;
 
 interface PravidloRobots {
   povolit: boolean;

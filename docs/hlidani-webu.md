@@ -9,7 +9,7 @@ Krok 1 návrhu schváleného 26. 12. 2026. Jedna úloha v Cloudflare každé dv�
 3. **Změněné stránky** (nejvýš 120 za běh) a potom **jejich přílohy** (nejvýš 150 v jednom kole). Zbytek vezme další běh.
 4. **Hlavní stránka obce a web Nezávislých** se čtou pokaždé, zapíše se jen změna.
 5. **Úklid** smaže z indexu, co z webu zmizelo.
-6. **Závěr** pustí hotové položky do feedu a pošle zprávu správci.
+6. **Závěr** pustí hotové položky do feedu a pošle správci zprávy o potížích a o novinkách.
 
 Pravidla pro čtení stránek, dělení na úseky a názvy dokumentů jsou společná s počítačem (`nastroje/index/sestaveni.ts`). Kód hlídače je v `src/hlidac`, tabulky v `migrations/0004_hlidani_webu.sql`.
 
@@ -41,7 +41,9 @@ Poslední příkaz předá texty do databáze a hlídač je při nejbližším b
 
 ## Zprávy a příkazy správce
 
-Zpráva přijde do Telegramu, když zdroj selže třikrát po sobě (jednou, a pak při obnovení), běh spadne, položka opakovaně nejde zpracovat, z webu zmizí najednou víc než 20 dokumentů, nebo něco nového čeká na správce či počítač. Obsahuje jen počty a názvy zdrojů, nikdy název zadržené položky. Bez nastaveného bota je zpráva jen ve Workers Logs.
+Zpráva přijde do Telegramu, když zdroj selže třikrát po sobě (jednou, a pak při obnovení), běh spadne, položka opakovaně nejde zpracovat, z webu zmizí najednou víc než 20 dokumentů, nebo něco nového čeká na správce či počítač. Obsahuje jen počty a názvy zdrojů.
+
+Hned po kontrole přijde i zpráva o tom, co na webu nově přibylo: název a odkaz, seskupené podle typu. Hlásí se jen nové položky ve stavu `zverejneno`, každá jednou (sloupec `ohlaseno`). Úpravy starších stránek se nehlásí a název ani adresa zadržené položky se neposílá nikdy. Když nic nepřibylo, zpráva nepřijde. Bez nastaveného bota je zpráva jen ve Workers Logs.
 
 Známé omezení: kdyby se úloha vůbec nespustila, zpráva nepřijde. Poslední běh ukáže příkaz `stav`.
 

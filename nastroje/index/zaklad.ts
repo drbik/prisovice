@@ -158,8 +158,8 @@ export async function ulozitZaklad(db: VazbaD1, zaklad: Zaklad, ted: string) {
   }
   await ulozitTexty(db, zaklad.texty);
   for (const json of davky(zaklad.feed)) {
-    await db.prepare(`INSERT OR IGNORE INTO polozka_feedu (url, typ, nazev, datum, stav, duvod, zmena, nalezeno, zmeneno)
-      SELECT ${zJson(['url', 'typ', 'nazev', 'datum', 'stav', 'duvod'])}, 'nova', ?2, ?2 FROM json_each(?1)`).bind(json, ted).run();
+    await db.prepare(`INSERT OR IGNORE INTO polozka_feedu (url, typ, nazev, datum, stav, duvod, zmena, nalezeno, zmeneno, ohlaseno)
+      SELECT ${zJson(['url', 'typ', 'nazev', 'datum', 'stav', 'duvod'])}, 'nova', ?2, ?2, ?2 FROM json_each(?1)`).bind(json, ted).run();
   }
 }
 

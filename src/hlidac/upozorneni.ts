@@ -1,4 +1,6 @@
-// Zpráva správci. Obsahuje jen počty a názvy zdrojů, nikdy název nebo adresu zadržené položky: v nich bývá jméno.
+import type { TypPolozkyFeedu } from './typy';
+
+// Zpráva správci o provozu. Obsahuje jen počty a názvy zdrojů, nikdy název nebo adresu zadržené položky: v nich bývá jméno.
 export interface Udalosti {
   vypadky: { zdroj: string; od: string; chyba: string }[];
   obnoveno: string[];
@@ -25,12 +27,39 @@ export function sestavitUpozorneni(u: Udalosti): { predmet: string; text: string
   return { predmet: chyba ? 'Příšovické ucho: chyba při hlídání webu' : 'Příšovické ucho: zpráva z hlídání webu', text: radky.join('\n\n') };
 }
 
+export interface Novinka { url: string; typ: TypPolozkyFeedu; nazev: string }
+
+const SKUPINY: [TypPolozkyFeedu, string][] = [
+  ['rozhlas', 'Rozhlas'], ['aktualita', 'Aktuality'], ['uredni-deska', 'Úřední deska'], ['rada', 'Zápisy rady'],
+  ['zastupitelstvo', 'Zápisy zastupitelstva'], ['stranka', 'Stránky'], ['dokument', 'Dokumenty'],
+];
+// Telegram dovolí 4096 znaků. Rezerva je na nadpis a závěrečný řádek.
+const MAX_ZNAKU_NOVINEK = 3700;
+
+// Druhá zpráva: co na webu přibylo. Volající do ní smí dát jen zveřejněné položky, zadržené nikdy.
+export function sestavitNovinky(novinky: Novinka[]): { predmet: string; text: string } | null {
+  if (!novinky.length) return null;
+  let text = '';
+  let uvedeno = 0;
+  vypis: for (const [typ, nadpis] of SKUPINY) {
+    for (const [i, n] of novinky.filter((x) => x.typ === typ).entries()) {
+      const nazev = n.nazev.length > 200 ? `${n.nazev.slice(0, 199)}…` : n.nazev;
+      const radek = `${i ? '' : `${text ? '\n' : ''}${nadpis}\n`}• ${nazev}\n${n.url}\n`;
+      if (text.length + radek.length > MAX_ZNAKU_NOVINEK) break vypis;
+      text += radek;
+      uvedeno += 1;
+    }
+  }
+  if (uvedeno < novinky.length) text += `\nA další položky na webu obce: ${novinky.length - uvedeno}.`;
+  return { predmet: `Příšovické ucho: nové na webu obce (${novinky.length})`, text: text.trim() };
+}
+
 // Chyba nesmí obsahovat adresu požadavku, je v ní token bota.
 export async function poslatTelegram(token: string, chat: string, text: string, odeslat: typeof fetch = fetch) {
   const odpoved = await odeslat(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ chat_id: chat, text: text.slice(0, 4000) }),
+    body: JSON.stringify({ chat_id: chat, text: text.slice(0, 4000), link_preview_options: { is_disabled: true } }),
     signal: AbortSignal.timeout(20_000),
   }).catch(() => null);
   if (!odpoved?.ok) throw new Error(`Telegram zprávu nepřijal (${odpoved?.status ?? 'bez odpovědi'}).`);

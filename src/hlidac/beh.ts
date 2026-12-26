@@ -5,7 +5,7 @@ import { zpracovatNezavisle, zpracovatUvod } from './prehledy';
 import { MAX_POKUSU, prozkoumat, type Pruzkum, type Ukol } from './pruzkum';
 import type { Krok, Prostredi, TypZdroje } from './typy';
 import { prikazZdroje } from './uloziste';
-import { sestavitUpozorneni, type Udalosti } from './upozorneni';
+import { sestavitNovinky, sestavitUpozorneni, type Novinka, type Udalosti } from './upozorneni';
 import { overitZmizele, zpracovatClanek, zpracovatEobec, zpracovatPrilohu } from './zpracovani';
 
 export const MAX_PRILOH = 150;
@@ -83,6 +83,7 @@ export async function spustitBeh(p: Prostredi, krok: Krok, id: string): Promise<
     const uklid = await krok('úklid', () => uklidit(p));
     souhrn.smazano = uklid.smazano;
     await krok('závěr', () => ukoncit(p, id, zacatek, souhrn, vPoradku, uklid.zastaveno));
+    await krok('novinky', () => ohlasitNovinky(p));
     return souhrn;
   } catch (chyba) {
     await krok('chyba běhu', async () => {
@@ -163,6 +164,20 @@ export async function uvolnit(db: Prostredi['db'], url: string) {
   if (!results.length) return false;
   await db.prepare(`UPDATE sledovany_zdroj SET rozhodnuti = 'povoleno', znacka = NULL, pokusu = 0 WHERE url = ?1`).bind(url).run();
   return true;
+}
+
+// Položka se může zveřejnit až v pozdějším běhu (čeká na přílohu, na správce). Proto rozhoduje značka u položky, ne čas,
+// a zapíše se až po odeslání.
+async function ohlasitNovinky(p: Prostredi) {
+  try {
+    const { results } = await p.db.prepare(`SELECT url, typ, nazev FROM polozka_feedu WHERE stav = 'zverejneno' AND ohlaseno IS NULL ORDER BY datum DESC, url`).all<Novinka>();
+    const zprava = sestavitNovinky(results);
+    if (!zprava) return;
+    await p.upozornit(zprava);
+    await p.db.prepare('UPDATE polozka_feedu SET ohlaseno = ?2 WHERE url IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(results.map((r) => r.url)), p.ted()).run();
+  } catch (chyba) {
+    console.error('Zpráva o novinkách se neodeslala, zkusí se při dalším běhu:', hlaska(chyba));
+  }
 }
 
 const prazdne = (): Udalosti => ({ vypadky: [], obnoveno: [], zadrzeno: 0, naPocitac: 0, opakovaneChyby: 0, zastaveneMazani: 0 });

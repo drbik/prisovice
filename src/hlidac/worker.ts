@@ -43,9 +43,10 @@ function vytvorProstredi(env: Vazby): Prostredi {
       const vysledek = await env.AI.toMarkdown({ name: nazev, blob: new Blob([data as Uint8Array<ArrayBuffer>]) });
       return vysledek.format === 'markdown' && vysledek.data ? vysledek.data : null;
     },
-    async upozornit({ predmet, text }) {
-      console.warn(`${predmet}\n${text}`);
-      if (env.TELEGRAM_TOKEN && env.TELEGRAM_CHAT) await poslatTelegram(env.TELEGRAM_TOKEN, env.TELEGRAM_CHAT, `${predmet}\n\n${text}`);
+    async upozornit(zprava) {
+      // V textu adresy nejsou, do logu se proto píší zvlášť.
+      console.warn([zprava.predmet, zprava.text, ...(zprava.odkazy ?? []).map((o) => o.url)].join('\n'));
+      if (env.TELEGRAM_TOKEN && env.TELEGRAM_CHAT) await poslatTelegram(env.TELEGRAM_TOKEN, env.TELEGRAM_CHAT, zprava);
     },
     ted: () => new Date().toISOString(),
   };

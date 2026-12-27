@@ -13,6 +13,10 @@ import { posouditText, posouditZaznam } from '../nastroje/index/soukromi';
 import { predatTexty } from '../nastroje/index/predat';
 import { sha1 } from '../nastroje/index/prilohy';
 import { ulozitZaklad } from '../nastroje/index/zaklad';
+import { zpracovatNezavisle } from '../src/hlidac/prehledy';
+import { ulozitDokument } from '../src/hlidac/zpracovani';
+import { dokumentTlampace } from '../nastroje/index/sestaveni';
+import { STRANKA_TLAMPACE, WEB_NEZAVISLYCH } from '../nastroje/index/nastaveni';
 import { vytvorD1, vytvorVectorize } from './pomucky/sqlite-d1';
 
 const WEB = 'https://prisovice.cz';
@@ -197,6 +201,24 @@ describe('běh hlídání', () => {
     await d1.db.prepare(`INSERT INTO beh_hlidace (id, zacatek, stav) VALUES ('jiny', ?1, 'bezi')`).bind(web.ted()).run();
     expect(await beh()).toBeNull();
     expect(await beh(4)).not.toBeNull();
+  });
+});
+
+describe('přestěhovaný Tlampač', () => {
+  it('příspěvek se stejným textem na nové adrese v indexu zůstane', async () => {
+    const prispevek = { id: 'prispevek-zkouska', nazev: 'Zkouška', datum: '2026-12-20', text: VETA };
+    const stary = dokumentTlampace(prispevek, web.ted());
+    stary.dokument.url = `${WEB_NEZAVISLYCH}/tlampac/#${prispevek.id}`;
+    await ulozitDokument(p, stary);
+    const html = `<article id="${prispevek.id}"><time datetime="${prispevek.datum}"></time><h3>${prispevek.nazev}</h3><div class="tlampac__text"><p>${VETA}</p></div></article>`;
+    const odpovedi: Record<string, string> = { [`${WEB_NEZAVISLYCH}/robots.txt`]: 'User-agent: *\nDisallow: /', [STRANKA_TLAMPACE]: html };
+    p.stahovac.stahnout = async (url) => ({ adresa: url, status: 200, hlavicky: new Headers(), bajty: new TextEncoder().encode(odpovedi[url] ?? '') });
+
+    await zpracovatNezavisle(p);
+    await p.index.uklidit();
+
+    expect(radky('SELECT url FROM zdrojovy_dokument')).toEqual([{ url: `${STRANKA_TLAMPACE}#${prispevek.id}` }]);
+    expect(vectorize.vektory.size).toBe(radky('SELECT id FROM usek').length);
   });
 });
 

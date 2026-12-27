@@ -1,10 +1,10 @@
 // Zdroje, které nemají v sitemapě obce datum změny: hlavní stránka obce a web Nezávislých. Čtou se při každém běhu
 // a do indexu se zapíše jen to, co se změnilo.
 import { precistKarty } from '../../nastroje/index/karty';
-import { WEB_NEZAVISLYCH, WEB_OBCE } from '../../nastroje/index/nastaveni';
-import { odkazyPodkladu, precistPodklad, precistTlampac } from '../../nastroje/index/nezavisli';
+import { STRANKA_TLAMPACE, WEB_NEZAVISLYCH, WEB_OBCE } from '../../nastroje/index/nastaveni';
+import { precistTlampac } from '../../nastroje/index/nezavisli';
 import { sha1 } from '../../nastroje/index/prilohy';
-import { dokumentKarty, dokumentPodkladu, dokumentTlampace, dokumentUvodu, idDokumentu, textObrazku, type NovyDokument } from '../../nastroje/index/sestaveni';
+import { dokumentKarty, dokumentTlampace, dokumentUvodu, idDokumentu, textObrazku, type NovyDokument } from '../../nastroje/index/sestaveni';
 import { precistRobots } from '../../nastroje/index/sit';
 import { castiUvodu, precistUvod, type PolozkaTextuUvodu, type PolozkaUvodu } from '../../nastroje/index/uvod';
 import { stahnoutText } from './pruzkum';
@@ -41,7 +41,7 @@ export async function zpracovatUvod(p: Prostredi, robots: string) {
   await ulozitDokument(p, dokumentUvodu(ted, casti));
 }
 
-// Karty projektů, Tlampač a podklady. Změna se pozná podle otisku obsahu, ne celé stránky.
+// Karty projektů a Tlampač. Změna se pozná podle otisku obsahu, ne celé stránky.
 export async function zpracovatNezavisle(p: Prostredi) {
   const jePovoleno = precistRobots(await stahnoutText(p, `${WEB_NEZAVISLYCH}/robots.txt`));
   const ted = p.ted();
@@ -56,27 +56,20 @@ export async function zpracovatNezavisle(p: Prostredi) {
     const karty = precistKarty(await stahnoutText(p, domu));
     pridat(domu, karty, karty.map((k) => dokumentKarty(k, ted)));
   }
-  const tlampac = `${WEB_NEZAVISLYCH}/tlampac`;
-  if (jePovoleno(tlampac)) {
-    const prispevky = precistTlampac(await stahnoutText(p, tlampac));
-    pridat(tlampac, prispevky, prispevky.map((x) => dokumentTlampace(x, ted)));
-  }
-  const rozcestnik = `${WEB_NEZAVISLYCH}/podklady/`;
-  if (jePovoleno(rozcestnik)) {
-    for (const url of odkazyPodkladu(await stahnoutText(p, rozcestnik), rozcestnik)) {
-      if (!jePovoleno(url)) continue;
-      const podklad = precistPodklad(await stahnoutText(p, url));
-      pridat(url, podklad, podklad ? [dokumentPodkladu(url, podklad, ted)] : []);
-    }
+  const robotsTlampace = await stahnoutText(p, new URL('/robots.txt', STRANKA_TLAMPACE).href);
+  if (precistRobots(robotsTlampace)(STRANKA_TLAMPACE)) {
+    const prispevky = precistTlampac(await stahnoutText(p, STRANKA_TLAMPACE));
+    pridat(STRANKA_TLAMPACE, prispevky, prispevky.map((x) => dokumentTlampace(x, ted)));
   }
 
+  // Všechny stránky odpověděly a mají obsah, takže co v nich není, tým stáhl z webu.
+  const platne = new Set(nactene.flatMap((n) => n.dokumenty.map((d) => idDokumentu(d.dokument.url))));
+  const { results } = await p.db.prepare(`SELECT id FROM zdrojovy_dokument WHERE web = 'nezavisli-prisovice.cz'`).all<{ id: string }>();
+  for (const { id } of results) if (!platne.has(id)) await p.index.smazatDokument(id);
+  // Maže se před ukládáním: přestěhovaný dokument se stejným textem by jinak prošel jako duplicita toho starého.
   for (const { zdroj, otisk, dokumenty } of nactene) {
     if ((await nacistZdroj(p.db, zdroj))?.znacka === otisk) continue;
     for (const novy of dokumenty) await ulozitDokument(p, novy);
     await prikazZdroje(p.db, zdroj, { typ: 'nezavisli', znacka: otisk, stav: 'zpracovano', stazeno: ted, posledni_pokus: ted }).run();
   }
-  // Všechny stránky odpověděly a mají obsah, takže co v nich není, tým stáhl z webu.
-  const platne = new Set(nactene.flatMap((n) => n.dokumenty.map((d) => idDokumentu(d.dokument.url))));
-  const { results } = await p.db.prepare(`SELECT id FROM zdrojovy_dokument WHERE web = 'nezavisli-prisovice.cz'`).all<{ id: string }>();
-  for (const { id } of results) if (!platne.has(id)) await p.index.smazatDokument(id);
 }

@@ -6,10 +6,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { TypDokumentu, Usek, ZdrojovyDokument } from '../../src/lib/odpovedi/typy';
 import { precistKarty } from './karty';
-import { WEB_NEZAVISLYCH, WEB_OBCE } from './nastaveni';
+import { STRANKA_TLAMPACE, WEB_OBCE } from './nastaveni';
 import { SLOZKA_DAT } from './slozka';
 import { textPdf } from './pdf';
-import { precistPodklad, precistTlampac } from './nezavisli';
+import { precistTlampac } from './nezavisli';
 import {
   formatPrilohy,
   nacistJson,
@@ -27,7 +27,6 @@ import {
   dokumentClanku,
   dokumentKarty,
   dokumentPdf,
-  dokumentPodkladu,
   dokumentTlampace,
   dokumentUvodu,
   dokumentWordu,
@@ -207,25 +206,17 @@ if (stav.karty) {
   }
 }
 
-// 4. Tlampač a podklady webu Nezávislých (rozšíření z 10. 11. 2026). Příspěvek Tlampače je jeden dokument s adresou
-// své kotvy a datem zveřejnění. Soubor podkladů je jeden dokument s adresou souboru Markdown.
+// 4. Tlampač. Příspěvek Tlampače je jeden dokument s adresou
+// své kotvy a datem zveřejnění.
 for (const zaznam of seznam.filter((z) => z.typ === 'nezavisli' && jeStazeno(z))) {
   const ulozeny = stav.nezavisli?.soubory[zaznam.url];
   if (!ulozeny) continue;
   const obsah = await fs.readFile(path.join(SLOZKA_DAT, ulozeny.soubor), 'utf8');
-  if (zaznam.url === `${WEB_NEZAVISLYCH}/tlampac`) {
+  if (zaznam.url === STRANKA_TLAMPACE) {
     for (const p of precistTlampac(obsah)) {
       pridat(dokumentTlampace(p, ulozeny.stazeno));
-      zprava.nezavisli.push({ url: `${WEB_NEZAVISLYCH}/tlampac/#${p.id}`, nazev: `Tlampač: ${p.nazev}`, znaku: p.text.length });
+      zprava.nezavisli.push({ url: `${STRANKA_TLAMPACE}#${p.id}`, nazev: `Tlampač: ${p.nazev}`, znaku: p.text.length });
     }
-  } else if (/\.md$/i.test(zaznam.url)) {
-    const podklad = precistPodklad(obsah);
-    if (!podklad) {
-      zprava.chyby.push({ url: zaznam.url, hlaska: 'Podklad nemá nadpis nebo text.' });
-      continue;
-    }
-    pridat(dokumentPodkladu(zaznam.url, podklad, ulozeny.stazeno));
-    zprava.nezavisli.push({ url: zaznam.url, nazev: `Podklady: ${podklad.nazev}`, znaku: podklad.text.length });
   }
 }
 
@@ -243,7 +234,7 @@ await ulozitJson(path.join(SLOZKA_DAT, 'zprava.json'), { ...zprava, souhrn, doku
 console.log(`Dokumentů ${dokumenty.length}, úseků ${useky.length}.`);
 for (const [typ, s] of Object.entries(souhrn)) console.log(`  ${typ}: ${s.dokumentu} dokumentů, ${s.useku} úseků, ${s.znaku} znaků`);
 console.log(`Obálek bez vlastního textu ${zprava.obalky}, skenů ${zprava.skeny.length}, PDF se stranami bez textu ${zprava.castecneSkeny.length}, duplicit ${zprava.duplicity.length}, chyb ${zprava.chyby.length}.`);
-console.log(`Web Nezávislých: Tlampač a podklady ${zprava.nezavisli.length} dokumentů.`);
+console.log(`Tlampač ${zprava.nezavisli.length} dokumentů.`);
 console.log(`Aktuality a položky desky s textem z obrázku ${zprava.obrazky.length}.`);
 console.log(`Hlavní stránka: ${zprava.uvod.pozvanek} pozvánek, ${zprava.uvod.oznameni} oznámení, bez článku v indexu ${zprava.uvod.bezClanku.length}.`);
 console.log(`Word a ODT ${zprava.word.length}, PDF s textem z OCR ${zprava.ocr.length} (${zprava.ocr.reduce((s, o) => s + o.strany.length, 0)} stran), nečitelných stran OCR ${zprava.ocrNecitelne.length}.`);

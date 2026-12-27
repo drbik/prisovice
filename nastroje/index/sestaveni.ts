@@ -4,8 +4,8 @@ import { createHash } from 'node:crypto';
 import type { TypDokumentu, Usek, ZdrojovyDokument } from '../../src/lib/odpovedi/typy';
 import { hlavickaUseku } from '../../src/lib/odpovedi/zdroje';
 import type { Karta } from './karty';
-import { CLANKY_BEZ_OCR_OBRAZKU, MAX_OBRAZKU_CLANKU, WEB_NEZAVISLYCH, WEB_OBCE } from './nastaveni';
-import type { Podklad, PrispevekTlampace } from './nezavisli';
+import { CLANKY_BEZ_OCR_OBRAZKU, MAX_OBRAZKU_CLANKU, STRANKA_TLAMPACE, WEB_NEZAVISLYCH, WEB_OBCE } from './nastaveni';
+import type { PrispevekTlampace } from './nezavisli';
 import { MIN_ZNAKU_STRANY, type StranaPdf } from './pdf-text';
 import { jeCitelnyObrazek, jeCitelnyOcr, textOcr, textWordu } from './prevod';
 import { mesicNahrani } from './prilohy';
@@ -211,12 +211,6 @@ export const dokumentKarty = (karta: Karta, stazeno: string): NovyDokument => ({
 
 // Příspěvek Tlampače je jeden dokument s adresou své kotvy a datem zveřejnění.
 export const dokumentTlampace = (p: PrispevekTlampace, stazeno: string): NovyDokument => ({
-  dokument: { ...zNezavislych(stazeno), url: `${WEB_NEZAVISLYCH}/tlampac/#${p.id}`, nazev: `Tlampač: ${p.nazev}`, typ: 'aktualita', zverejneno: p.datum },
+  dokument: { ...zNezavislych(stazeno), url: `${STRANKA_TLAMPACE}#${p.id}`, nazev: `Tlampač: ${p.nazev}`, typ: 'aktualita', zverejneno: p.datum },
   casti: [{ strana: null, text: p.text }],
-});
-
-// Soubor podkladů je jeden dokument s adresou souboru Markdown.
-export const dokumentPodkladu = (url: string, podklad: Podklad, stazeno: string): NovyDokument => ({
-  dokument: { ...zNezavislych(stazeno), url, nazev: `Podklady: ${podklad.nazev}`, typ: 'stranka', zverejneno: null },
-  casti: [{ strana: null, text: podklad.text }],
 });

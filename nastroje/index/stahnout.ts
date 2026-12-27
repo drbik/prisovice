@@ -11,13 +11,13 @@ import {
   OKNO_OD_MESIC,
   VYPISOVE_STRANKY,
   WEB_EOBEC,
+  STRANKA_TLAMPACE,
   WEB_NEZAVISLYCH,
   WEB_OBCE,
   jeRizeniSoukromeOsoby,
 } from './nastaveni';
 import { SLOZKA_DAT } from './slozka';
 import { precistDeskuEobec } from './eobec';
-import { odkazyPodkladu } from './nezavisli';
 import { precistRobots, vytvorStahovac } from './sit';
 import { precistSitemapu, rozebratClanek, typSitemapy, type TypPolozky, type ZaznamRest } from './wordpress';
 import {
@@ -361,10 +361,9 @@ for (const [url, rodic] of obrazky) {
   }
 }
 
-// 7. Tlampač a podklady webu Nezávislých (rozšíření z 10. 11. 2026). Podklady jsou veřejné soubory Markdown,
-// které web zveřejňuje pro čtení strojem. Timeline z projektu webu se nečte vůbec.
+// 7. Tlampač na prisovice.drbik.cz. Timeline z projektu webu se nečte vůbec.
 {
-  const jePovolenoNezavisli = precistRobots(await stahnoutText(`${WEB_NEZAVISLYCH}/robots.txt`));
+  const jePovolenoNezavisli = precistRobots(await stahnoutText(new URL('/robots.txt', STRANKA_TLAMPACE).href));
   stav.nezavisli ??= { soubory: {} };
   await fs.mkdir(path.join(SLOZKA_DAT, 'nezavisli'), { recursive: true });
 
@@ -396,11 +395,7 @@ for (const [url, rodic] of obrazky) {
     return text;
   };
 
-  await stahnoutNezavisli(`${WEB_NEZAVISLYCH}/tlampac`, path.join('nezavisli', 'tlampac.html'));
-  const rozcestnik = await stahnoutNezavisli(`${WEB_NEZAVISLYCH}/podklady/`, path.join('nezavisli', 'podklady.html'));
-  for (const url of rozcestnik ? odkazyPodkladu(rozcestnik, `${WEB_NEZAVISLYCH}/podklady/`) : []) {
-    await stahnoutNezavisli(url, path.join('nezavisli', `podklady-${path.basename(new URL(url).pathname)}`));
-  }
+  await stahnoutNezavisli(STRANKA_TLAMPACE, path.join('nezavisli', 'tlampac.html'));
 }
 
 stav.posledniBeh = ted();

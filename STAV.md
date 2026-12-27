@@ -1,22 +1,28 @@
-# Příšovické ucho · stav a předání
+# prisovice.drbik.cz · stav a předání
 
 ## Aktuálně
 
-[Hlídání webu obce](docs/hlidani-webu.md) (krok 1 návrhu) od 26. 12. 2026 běží v ostrém provozu: Worker `prisovicke-ucho-hlidac`, každé dvě hodiny od 6 do 22. Kód je na větvi `claude/hlidani-webu`, která vychází z `claude/hlavni-stranka-akce`. Obě větve jsou nepushnuté a nesloučené. Zprávy správci chodí do Telegramu (@PrisoviceBot). Po kontrole přijde i zpráva o novinkách se shrnutím. Další krok: ověřit první skutečnou zprávu o novince. Krok 2, feed **Kukátko** (`/kukatko/`), od 26. 12. 2026 běží na prisovice.drbik.cz (verze bd54caf2). Kód je na větvi `claude/kukatko`, od 26. 12. 2026 na GitHubu (veřejný repozitář), nesloučený. Commity hlídače mají na této větvi jiné hashe než na místní `claude/hlidani-webu`. Tu nepushovat, navazovat na `claude/kukatko`. Další nasazení webu musí vycházet z ní, jinak Kukátko zmizí. Ukazuje všechny zveřejněné položky i ze starších let (rozhodl Tomáš 26. 12. 2026). Zbývá design a ověření první skutečné novinky se shrnutím. Podklad zadání indexu je v [docs/zadani-krok-8.md](docs/zadani-krok-8.md) a sled zkoušek v [plánu MVP](docs/plan-mvp.md).
+Projekt webu **prisovice.drbik.cz**, vlastního webu Tomáše o Příšovicích. Má tři stránky: Ucho (`/`), Tlampač (`/tlampac/`) a Kukátko (`/kukatko/`). Od webu Nezávislých má být úplně oddělený, pravidla jsou v [AGENTS.md](AGENTS.md).
 
-**Nový vzhled a návrat k původnímu** (Tomáš 26. 12. 2026): nový vzhled vzniká jen na větvi `claude/novy-vzhled`. Původní je pod značkou `vzhled-puvodni` (kód 4f2abb6, živá verze bd54caf2-078d-4e84-b9b3-a304911b48ed). Pravidla:
+- **Hlavní větev** je `ccr-0bd17529-03aszn`. Od 27. 12. 2026 je v ní sloučený nový vzhled, Kukátko i hlídač. Další práce i nasazení webu a hlídače vychází z ní.
+- **Web** (Worker `prisovicke-ucho`) běží ve verzi ff677592 se vzhledem Kyber.
+- **[Hlídání webu obce](docs/hlidani-webu.md)** (Worker `prisovicke-ucho-hlidac`) běží každé dvě hodiny od 6 do 22, verze 1a888295. Zprávy správci chodí do Telegramu (@PrisoviceBot).
+- **Zbývá:** ověřit první skutečnou novinku se shrnutím. Na Tomášův pokyn odstranit z webu zmínky o Nezávislých jako provozovateli a autorech Tlampače, rozhodnout o 24 kartách Nezávislých v indexu, o `noindex` a o názvu „Příšovické ucho“ v titulku a v aplikaci na ploše.
+- Podklad zadání indexu je v [docs/zadani-krok-8.md](docs/zadani-krok-8.md) a sled zkoušek v [plánu MVP](docs/plan-mvp.md).
 
-- Na této větvi měnit jen vzhled: žádné migrace, změny D1, odpovědí ani hlídače. Obsah a opravy dávat do samostatných commitů, aby šel vzhled odebrat zvlášť.
-- Před nasazením ukázat Tomášovi místně. Nasadit jen na jeho výslovný pokyn a sem zapsat verzi, která běžela těsně předtím.
-- Návrat hned po nasazení: `npx wrangler rollback <předchozí verze>`. Data v D1 se nemění.
-- Pozdější návrat: vzít zpět jen commity vzhledu (`git revert`) a nasadit znovu. Samotné přepnutí verze by vrátilo i příspěvky Tlampače a opravy přidané mezitím, protože jsou součástí kódu.
-- Po návratu tuto větev znovu nenasazovat, dokud Tomáš neřekne.
+**Návrat k původnímu vzhledu:** původní vzhled je pod značkou `vzhled-puvodni` (kód 4f2abb6, verze bd54caf2-078d-4e84-b9b3-a304911b48ed).
+
+- Hned po nasazení: `npx wrangler rollback <předchozí verze>`. Data v D1 se nemění. Před nasazením sem proto zapiš verzi, která běžela těsně předtím.
+- Později: vzít zpět jen commity vzhledu (`git revert`) a nasadit znovu. Samotné přepnutí verze by vrátilo i příspěvky Tlampače a opravy přidané mezitím.
+- Změny vzhledu ukázat před nasazením Tomášovi místně. Nasadit jen na jeho výslovný pokyn.
 
 ## Nápady (neschválené)
 
 - 26. 12. 2026 · Veřejný kanál v Telegramu s novinkami z webu obce, nápad Tomáše. Psal by do něj @PrisoviceBot jako správce kanálu. Návrh pravidel: jen nové položky se stavem `zverejneno` a s odkazem na původní stránku; chyby, zadržené položky a práce pro počítač zůstanou v soukromém chatu; popis kanálu řekne, že nejde o oficiální kanál obce. Doporučený postup: nejdřív pár týdnů sledovat novinky v soukromém chatu, potom rozhodnout. Je to rozšíření MVP, před prací je nutný souhlas Tomáše.
 
 ## Deník
+
+- 27. 12. 2026 · Claude: na pokyn Tomáše sloučeno do hlavní větve: nový vzhled (`claude/novy-vzhled`, s Kukátkem) a hlídač (`claude/hlidani-webu`). Web se v dokumentech jmenuje prisovice.drbik.cz, „Ucho“ je jen jedna ze tří stránek. Tomáš rozhodl, že web je jeho vlastní projekt, úplně oddělený od Nezávislých. Nic nenasazeno. Ověřeno: 338 testů, `astro check` a build bez chyb, zkušební sestavení hlídače, kontrola 20 ukázek. Nepushnuto. Živá verze PRD v Claude Docs opravená není.
 
 - 27. 12. 2026 · Claude: na pokyn Tomáše nasazen web Ucha (verze ff677592-7bf0-4d6a-93d6-c2136bb242d3, kód 09cd71d), bez migrace. **Těsně předtím běžela 270dcdff-7097-4138-b658-36334c3756f6**, návrat: `npx wrangler rollback 270dcdff-7097-4138-b658-36334c3756f6`. Ostré stránky /, /tlampac/ a /kukatko/ odpovídají, skripty povolují odkazy na nový Tlampač. Klikací citace u skutečné odpovědi nezkoušena.
 
@@ -31,6 +37,10 @@
 - 26. 12. 2026 · Na pokyn Tomáše nasazeno Kukátko (verze bd54caf2, kód 4f2abb6), jen Worker `prisovicke-ucho`, bez migrace. Ověřeno na ostré adrese: všech 402 zveřejněných položek a 3 příspěvky Tlampače, žádná z 64 nezveřejněných, vzhled na šířce 1280 a 375 px. První sekundy po nasazení vracelo `/api/kukatko` 404, než se verze rozšířila. Předchozí verze pro návrat: ec3d0ab5.
 
 - 26. 12. 2026 · Postaven feed Kukátko (jméno vybral Tomáš): prostý seznam po dnech jako seznam změn u softwaru, zprávy ve stejném formátu jako v Telegramu, design později. Hledání bez diakritiky, typ, období, vypnutí Tlampače, donačítání po dávkách. Ukazuje jen stav `zverejneno`. Ověřeno místně se 402 zveřejněnými položkami přečtenými z ostré D1 (jen čtení) na šířce 1280 a 375 px, zkušební zadržená položka se neukázala. V názvech těch 402 položek se nenašlo jméno soukromé osoby. Starší položky shrnutí nemají. Tomáš rozhodl ukázat všechny starší položky. Kontrola jmen ve shrnutích (`src/hlidac/shrnuti.ts`) je jen odhad podle velkých písmen, Tomáš rozhodl nechat ji beze změny.
+
+- 27. 12. 2026 · Na pokyn Tomáše nasazen hlídač (verze 1a888295, větev `claude/hlidani-webu`, bez migrace). První nasazení 3bb3da06 ukázalo chybu: přestěhované příspěvky Tlampače prošly jako duplicity starých a z indexu vypadly (asi 5 minut). Opraveno (maže se před ukládáním, test), u zdroje prisovice.drbik.cz/tlampac/ jednou ručně vynulována `znacka`. Ověřeno v ostré D1: 3 příspěvky Tlampače s novými adresami, 24 karet, dokumenty Podkladů pryč. Zbývá: odkazy na Tlampač budou na webu Ucha klikací až po přenesení změny do větve webu (`claude/novy-vzhled`).
+
+- 27. 12. 2026 · Web Nezávislých na pokyn Tomáše zrušil Tlampač (je na prisovice.drbik.cz) i Podklady pro chat, obě adresy vracejí 404. Nasazený hlídač kvůli tomu v kroku „web Nezávislých“ končí chybou a neaktualizuje ani karty. Opraveno na `claude/hlidani-webu`: Tlampač se čte z prisovice.drbik.cz/tlampac/, Podklady se nestahují; 331 testů a `astro check` bez chyb. **Nenasazeno.** Po nasazení (`npm run hlidac:deploy`) hlídač z indexu odstraní čtyři dokumenty Podkladů a tři příspěvky Tlampače nahradí novými adresami. Citace na prisovice.drbik.cz budou na webu Ucha klikací, až se změna dostane do nasazované větve webu (`claude/novy-vzhled` ji nemá).
 
 - 26. 12. 2026 · Se souhlasem Tomáše nasazeny migrace 0005 a 0006 a hlídač se zprávami o novinkách (verze 147ac7d1, kód bf747c9). Všech 466 dosavadních položek je označených jako ohlášené, obě tajemství Telegramu zůstala. Ruční běh v ostrém provozu skončil za 30 s bez chyby a bez novinek. Skutečná zpráva o novince a shrnutí v ostrém běhu se ověří při první změně webu, spuštění rozvrhem ve 22:17.
 

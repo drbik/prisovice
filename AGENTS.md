@@ -8,6 +8,8 @@ Projekt webu **prisovice.drbik.cz**, živého a aktivního webu o Příšovicíc
 
 Web se jmenuje prisovice.drbik.cz. „Ucho“ je jen název jedné stránky, ne celého webu. Repozitář na GitHubu je `drbik/prisovice`. Názvy místní složky a Workerů (`prisovicke-ucho`) jsou technické, zůstávají z doby, kdy web měl jen Ucho. Starší dokumenty v `docs/` někdy píší „ucho“ i o celém webu.
 
+Složka `podcast/` je příprava podcastu, který poběží na počítači Bruno. Při práci na něm čti [podcast/AGENTS.md](podcast/AGENTS.md).
+
 Před prací otevři [STAV.md](STAV.md) a zkontroluj pracovní strom.
 
 ## Vlastní web, oddělený od Nezávislých (Tomáš 27. 12. 2026)

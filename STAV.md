@@ -8,6 +8,7 @@ Projekt webu **prisovice.drbik.cz**, vlastního webu Tomáše o Příšovicích.
 - **Web** (Worker `prisovicke-ucho`) běží ve verzi ef004ffb se vzhledem Kyber.
 - **[Hlídání webu obce](docs/hlidani-webu.md)** (Worker `prisovicke-ucho-hlidac`) běží každé dvě hodiny od 6 do 22, verze 1a888295. Zprávy správci chodí do Telegramu (@PrisoviceBot).
 - **Zbývá:** ověřit první skutečnou novinku se shrnutím. Tomáš má rozhodnout o 24 kartách Nezávislých v indexu, o třech odkazech na jejich web v příspěvcích Tlampače a o `noindex`.
+- **Podcast** (příprava): složka [podcast/](podcast/AGENTS.md) má zatím jen pokyny. Další krok je PRD s Tomášem.
 - Podklad zadání indexu je v [docs/zadani-krok-8.md](docs/zadani-krok-8.md) a sled zkoušek v [plánu MVP](docs/plan-mvp.md).
 
 **Návrat k původnímu vzhledu:** původní vzhled je pod značkou `vzhled-puvodni` (kód 4f2abb6, verze bd54caf2-078d-4e84-b9b3-a304911b48ed).
@@ -21,6 +22,8 @@ Projekt webu **prisovice.drbik.cz**, vlastního webu Tomáše o Příšovicích.
 - 26. 12. 2026 · Veřejný kanál v Telegramu s novinkami z webu obce, nápad Tomáše. Psal by do něj @PrisoviceBot jako správce kanálu. Návrh pravidel: jen nové položky se stavem `zverejneno` a s odkazem na původní stránku; chyby, zadržené položky a práce pro počítač zůstanou v soukromém chatu; popis kanálu řekne, že nejde o oficiální kanál obce. Doporučený postup: nejdřív pár týdnů sledovat novinky v soukromém chatu, potom rozhodnout. Je to rozšíření MVP, před prací je nutný souhlas Tomáše.
 
 ## Deník
+
+- 27. 12. 2026 · Claude: na pokyn Tomáše založena složka `podcast/` s vlastním AGENTS.md. Podcast zůstává v tomto repozitáři. Na Brunovi nebude Node.js, a tedy ani Wrangler (dokumentace Cloudflare ho vyžaduje); s Cloudflare bude Bruno mluvit přes HTTPS API. Kód žádný, nic nenasazeno.
 
 - 27. 12. 2026 · Claude: na pokyn Tomáše přejmenován repozitář na GitHubu z `drbik/prisovicke-ucho` na `drbik/prisovice`. Místní složka a Workery v Cloudflare se nemění. Jiné kopie: `git remote set-url origin https://github.com/drbik/prisovice.git`.
 

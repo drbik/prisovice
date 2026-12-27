@@ -22,7 +22,7 @@ Projekt webu **prisovice.drbik.cz**, vlastního webu Tomáše o Příšovicích.
 
 ## Deník
 
-- 27. 12. 2026 · Claude: na pokyn Tomáše sloučeno do hlavní větve: nový vzhled (`claude/novy-vzhled`, s Kukátkem) a hlídač (`claude/hlidani-webu`). Web se v dokumentech jmenuje prisovice.drbik.cz, „Ucho“ je jen jedna ze tří stránek. Tomáš rozhodl, že web je jeho vlastní projekt, úplně oddělený od Nezávislých. Nic nenasazeno. Ověřeno: 338 testů, `astro check` a build bez chyb, zkušební sestavení hlídače, kontrola 20 ukázek. Nepushnuto. Živá verze PRD v Claude Docs opravená není.
+- 27. 12. 2026 · Claude: na pokyn Tomáše sloučeno do hlavní větve: nový vzhled (`claude/novy-vzhled`, s Kukátkem) a hlídač (`claude/hlidani-webu`). Web se v dokumentech jmenuje prisovice.drbik.cz, „Ucho“ je jen jedna ze tří stránek. Tomáš rozhodl, že web je jeho vlastní projekt, úplně oddělený od Nezávislých. Nic nenasazeno. Ověřeno: 338 testů, `astro check` a build bez chyb, zkušební sestavení hlídače, kontrola 20 ukázek. Odesláno na GitHub. Živá verze PRD v Claude Docs opravená není.
 
 - 27. 12. 2026 · Claude: na pokyn Tomáše nasazen web Ucha (verze ff677592-7bf0-4d6a-93d6-c2136bb242d3, kód 09cd71d), bez migrace. **Těsně předtím běžela 270dcdff-7097-4138-b658-36334c3756f6**, návrat: `npx wrangler rollback 270dcdff-7097-4138-b658-36334c3756f6`. Ostré stránky /, /tlampac/ a /kukatko/ odpovídají, skripty povolují odkazy na nový Tlampač. Klikací citace u skutečné odpovědi nezkoušena.
 

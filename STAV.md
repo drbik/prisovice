@@ -18,6 +18,8 @@
 
 ## Deník
 
+- 27. 12. 2026 · Claude: na pokyn Tomáše nasazen web Ucha (verze ff677592-7bf0-4d6a-93d6-c2136bb242d3, kód 09cd71d), bez migrace. **Těsně předtím běžela 270dcdff-7097-4138-b658-36334c3756f6**, návrat: `npx wrangler rollback 270dcdff-7097-4138-b658-36334c3756f6`. Ostré stránky /, /tlampac/ a /kukatko/ odpovídají, skripty povolují odkazy na nový Tlampač. Klikací citace u skutečné odpovědi nezkoušena.
+
 - 27. 12. 2026 · Claude: citace na prisovice.drbik.cz/tlampac/ jsou povolené jako odkazy (hlídač od dneška indexuje Tlampač pod touto adresou). Mimo vzhled, samostatný commit. 339 testů, `astro check` a build bez chyb. **Web nenasazen.**
 
 - 26. 12. 2026 · Claude: na výslovný pokyn Tomáše nasazen vzhled Kyber na zkoušku naživo (verze 270dcdff-7097-4138-b658-36334c3756f6, kód 66ae79f), jen Worker `prisovicke-ucho`, bez migrace. **Těsně předtím běžela bd54caf2-078d-4e84-b9b3-a304911b48ed**, návrat: `npx wrangler rollback bd54caf2-078d-4e84-b9b3-a304911b48ed`. Přidán přepínač světlého vzhledu (`public/vzhled.js`, `src/skripty/vzhled.ts`): výchozí je tmavý, volba zůstává v prohlížeči. Kontrast ve světlém nejméně 5,9 : 1 (měřeno před zesílením žluté u Ucha). Na ostré adrese ověřeno: tři stránky, 45 témat, Kukátko, přepínač i po novém načtení, šířka 1280 a 375 px. Vzkaz se na ostré adrese neposílal. Neověřeno: skutečný telefon, mikrofon, čtečka. Další krok: Tomáš vyzkouší a rozhodne, jestli vzhled zůstane.

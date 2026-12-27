@@ -62,13 +62,14 @@ export async function zpracovatNezavisle(p: Prostredi) {
     pridat(STRANKA_TLAMPACE, prispevky, prispevky.map((x) => dokumentTlampace(x, ted)));
   }
 
+  // Všechny stránky odpověděly a mají obsah, takže co v nich není, tým stáhl z webu.
+  const platne = new Set(nactene.flatMap((n) => n.dokumenty.map((d) => idDokumentu(d.dokument.url))));
+  const { results } = await p.db.prepare(`SELECT id FROM zdrojovy_dokument WHERE web = 'nezavisli-prisovice.cz'`).all<{ id: string }>();
+  for (const { id } of results) if (!platne.has(id)) await p.index.smazatDokument(id);
+  // Maže se před ukládáním: přestěhovaný dokument se stejným textem by jinak prošel jako duplicita toho starého.
   for (const { zdroj, otisk, dokumenty } of nactene) {
     if ((await nacistZdroj(p.db, zdroj))?.znacka === otisk) continue;
     for (const novy of dokumenty) await ulozitDokument(p, novy);
     await prikazZdroje(p.db, zdroj, { typ: 'nezavisli', znacka: otisk, stav: 'zpracovano', stazeno: ted, posledni_pokus: ted }).run();
   }
-  // Všechny stránky odpověděly a mají obsah, takže co v nich není, tým stáhl z webu.
-  const platne = new Set(nactene.flatMap((n) => n.dokumenty.map((d) => idDokumentu(d.dokument.url))));
-  const { results } = await p.db.prepare(`SELECT id FROM zdrojovy_dokument WHERE web = 'nezavisli-prisovice.cz'`).all<{ id: string }>();
-  for (const { id } of results) if (!platne.has(id)) await p.index.smazatDokument(id);
 }

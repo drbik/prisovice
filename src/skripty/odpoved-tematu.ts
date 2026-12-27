@@ -5,7 +5,7 @@ import { UPOZORNENI } from '../lib/odpovedi/zdroje';
 import { STAVY_FEEDU, type OdpovedVzkazu, type TemaFeedu, type VztahVzkazu } from '../lib/vzkazy/typy';
 
 // Odkaz smí vést jen na zdroje indexu.
-const POVOLENY_ZDROJ = /^https:\/\/(?:prisovice\.cz|nezavisli-prisovice\.cz)\//;
+const POVOLENY_ZDROJ = /^https:\/\/(?:prisovice\.cz|nezavisli-prisovice\.cz|prisovice\.drbik\.cz\/tlampac)\//;
 
 export function element<K extends keyof HTMLElementTagNameMap>(znacka: K, trida = '', text = '') {
   const el = document.createElement(znacka);

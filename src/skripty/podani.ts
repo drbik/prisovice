@@ -74,7 +74,7 @@ const STAVY_CASTI = {
 const TYP_PRUBEHU = 'application/x-ndjson';
 const ODPOVED_LIMIT = 'Během chvilky přišlo moc požadavků. Počkejte prosím minutu a zkuste to znovu.';
 // Odkaz smí vést jen na zdroje indexu, i kdyby server vrátil něco jiného.
-const POVOLENY_ZDROJ = /^https:\/\/(?:prisovice\.cz|nezavisli-prisovice\.cz)\//;
+const POVOLENY_ZDROJ = /^https:\/\/(?:prisovice\.cz|nezavisli-prisovice\.cz|prisovice\.drbik\.cz\/tlampac)\//;
 
 function prvek<T extends HTMLElement>(selektor: string, koren: ParentNode = document) {
   const nalezeny = koren.querySelector<T>(selektor);

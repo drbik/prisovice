@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { precistKarty } from '../nastroje/index/karty';
 import { jeRizeniSoukromeOsoby } from '../nastroje/index/nastaveni';
 import { odstranitOpakovane, slozitStranu, spojitRadky } from '../nastroje/index/pdf';
-import { odkazyPodkladu, precistPodklad, precistTlampac } from '../nastroje/index/nezavisli';
+import { precistTlampac } from '../nastroje/index/nezavisli';
 import { jeCitelnyObrazek, jeCitelnyOcr, textOcr, textWordu } from '../nastroje/index/prevod';
 import { precistRobots } from '../nastroje/index/sit';
 import { castiUvodu, ocistitPlakat, precistUvod } from '../nastroje/index/uvod';
@@ -254,46 +254,6 @@ describe('Tlampač a podklady webu Nezávislých (10. 11. 2026)', () => {
       datum: '2026-11-06',
       text: 'Starostou zvolili Františka Drbohlava.\n\nZastupitelstvo má 15 členů.',
     }]);
-  });
-
-  it('z rozcestníku bere jen tematické soubory, ne rozcestník, vse.md, novinky ani cizí weby', () => {
-    const rozcestnik = `<a href="/podklady/index.md">Rozcestník</a><a href="/podklady/novinky.md">Novinky</a>
-      <a href="/podklady/finance.md">Hospodaření</a><a href="https://nezavisli-prisovice.cz/podklady/volby-2026.md#vysledky">Volby</a>
-      <a href="/podklady/vse.md">Vše</a><a href="https://example.com/podklady/cizi.md">Cizí</a><a href="/tlampac">Tlampač</a><a href="/podklady/finance.md">Znovu</a>`;
-    expect(odkazyPodkladu(rozcestnik, 'https://nezavisli-prisovice.cz/podklady/')).toEqual([
-      'https://nezavisli-prisovice.cz/podklady/finance.md',
-      'https://nezavisli-prisovice.cz/podklady/volby-2026.md',
-    ]);
-  });
-
-  it('Markdown podkladu převede na prostý text s tabulkami po řádcích', () => {
-    const md = [
-      '\ufeff# Hospodaření obce Příšovice',
-      '',
-      'Obec má **IČO 00263125**. Zdroj: [Monitor Státní pokladny](https://monitor.statnipokladna.gov.cz/).',
-      '',
-      '## Investice po letech',
-      '',
-      '| Rok | Kapitálové výdaje | Výdaje celkem |',
-      '| --- | ---: | ---: |',
-      '| 2024 | 39 653 600 | 70 690 368 |',
-      '',
-      '- [Úřední deska](https://prisovice.cz/obecni-urad-prisovice/uredni-deska/)',
-    ].join('\r\n');
-    expect(precistPodklad(md)).toEqual({
-      nazev: 'Hospodaření obce Příšovice',
-      text: [
-        'Obec má IČO 00263125. Zdroj: Monitor Státní pokladny.',
-        '',
-        'Investice po letech',
-        '',
-        'Rok | Kapitálové výdaje | Výdaje celkem',
-        '2024 | 39 653 600 | 70 690 368',
-        '',
-        '- Úřední deska',
-      ].join('\n'),
-    });
-    expect(precistPodklad('Text bez nadpisu')).toBeNull();
   });
 
   it('podklady ukazují stav webu k datu stažení, příspěvek Tlampače datum zveřejnění', () => {

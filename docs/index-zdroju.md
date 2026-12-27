@@ -86,6 +86,7 @@ Výsledek: odpověď dostane 12 až 13 ze 15 dotazů (před úpravami 7 z 15). P
 - Z příloh je 41 dokumentů Word a ODT a 67 PDF s textem z OCR (241 stran, 41 stran nečitelných). Do 12. 11. 2026 to bylo 30 dokumentů Word a ODT a 48 PDF s OCR (188 stran). Takový zdroj má v názvu „text rozpoznaný ze skenu“, nebo „část textu rozpoznaná ze skenu“, protože rozpoznání může obsahovat chyby. V odpovědi rozhoduje znění dokumentu.
 - Nahrání spočítalo embeddingy jen pro 617 nových nebo změněných úseků, odhadem asi 320 neuronů. Vectorize hlásil plný počet vektorů zhruba 3 minuty po nahrání.
 - Před rozšířením bylo v D1 357 dokumentů a 2 435 úseků, ve Vectorize 2 435 vektorů.
+- Od 27. 12. 2026 se Tlampač bere z prisovice.drbik.cz/tlampac/ a Podklady se neindexují, protože je web Nezávislých zrušil. Následující popis je stav z 10. 11. 2026.
 - Tlampač a podklady (rozšíření z 10. 11. 2026 večer, nahráno: D1 435 dokumentů a 3 021 úseků, Vectorize 3 021 vektorů, embeddingy jen pro 18 nových úseků):
   - **Tlampač:** tři příspěvky ze stránky nezavisli-prisovice.cz/tlampac. Každý je samostatný dokument s adresou své kotvy a s datem zveřejnění, takže odpověď odkáže přímo na příspěvek.
   - **Podklady:** čtyři soubory Markdown, které web zveřejňuje pro čtení strojem na nezavisli-prisovice.cz/podklady/ (projekty, hospodaření obce, komunální volby 2026, zdroje a ověřování). Mají označení „Podklady: …“ a datum „stav webu k“ datu stažení. Markdown se převede na prostý text, tabulky zůstanou po řádcích s buňkami oddělenými svislou čárou.

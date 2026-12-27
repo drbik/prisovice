@@ -10,6 +10,8 @@
 
 ## Deník
 
+- 27. 12. 2026 · Web Nezávislých na pokyn Tomáše zrušil Tlampač (je na prisovice.drbik.cz) i Podklady pro chat, obě adresy vracejí 404. Nasazený hlídač kvůli tomu v kroku „web Nezávislých“ končí chybou a neaktualizuje ani karty. Opraveno na `claude/hlidani-webu`: Tlampač se čte z prisovice.drbik.cz/tlampac/, Podklady se nestahují; 331 testů a `astro check` bez chyb. **Nenasazeno.** Po nasazení (`npm run hlidac:deploy`) hlídač z indexu odstraní čtyři dokumenty Podkladů a tři příspěvky Tlampače nahradí novými adresami. Citace na prisovice.drbik.cz budou na webu Ucha klikací, až se změna dostane do nasazované větve webu (`claude/novy-vzhled` ji nemá).
+
 - 26. 12. 2026 · Se souhlasem Tomáše nasazeny migrace 0005 a 0006 a hlídač se zprávami o novinkách (verze 147ac7d1, kód bf747c9). Všech 466 dosavadních položek je označených jako ohlášené, obě tajemství Telegramu zůstala. Ruční běh v ostrém provozu skončil za 30 s bez chyby a bez novinek. Skutečná zpráva o novince a shrnutí v ostrém běhu se ověří při první změně webu, spuštění rozvrhem ve 22:17.
 
 - 26. 12. 2026 · Zpráva o novinkách má formátovanou podobu (`sendRichMessage`) podle ukázky, kterou Tomáš viděl. Když ji Telegram odmítne (4xx), pošle se prostá, po výpadku ne. Slovo „automaticky“ u shrnutí Tomáš nechce. Model čte až 20 000 znaků. Nalezená chyba: PDF vložená do prohlížeče v rámu (`iframe`, 10 stránek obce) index neviděl. Nové už hlídač vezme, starých deset stránek se doplní, až se změní, nebo při novém sestavení indexu na počítači. Nenasazeno, čeká na souhlas s migracemi 0005 a 0006.

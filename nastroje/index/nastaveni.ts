@@ -17,6 +17,8 @@ export const ROZESTUP_MS = 1000;
 
 export const WEB_OBCE = 'https://prisovice.cz';
 export const WEB_NEZAVISLYCH = 'https://nezavisli-prisovice.cz';
+// Tlampač se 27. 12. 2026 přestěhoval z webu Nezávislých sem. Podklady pro chat ten den z webu zmizely bez náhrady.
+export const STRANKA_TLAMPACE = 'https://prisovice.drbik.cz/tlampac/';
 // Stará úřední deska obce. Do 13. 11. 2026 se nesledovala, Tomáš ji 14. 11. 2026 zařadil do indexu.
 export const WEB_EOBEC = 'https://prisovice.e-obec.cz';
 

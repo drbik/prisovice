@@ -37,7 +37,7 @@ export interface UkazkoveTema {
   hlidatKrome?: string[];
 }
 
-const POVOLENY_ZDROJ = /^https:\/\/(?:prisovice\.cz|nezavisli-prisovice\.cz)\//;
+const POVOLENY_ZDROJ = /^https:\/\/(?:prisovice\.cz|nezavisli-prisovice\.cz|prisovice\.drbik\.cz\/tlampac)\//;
 const KLICE_TEMATU = new Set(['id', 'nazev', 'text', 'typ', 'oblast', 'stav', 'odpoved', 'hlidat', 'hlidatKrome']);
 const KLICE_ZDROJE = new Set(['cislo', 'url', 'nazev', 'datum', 'web', 'oznaceni', 'uryvek', 'misto']);
 

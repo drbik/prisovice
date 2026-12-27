@@ -18,7 +18,7 @@ Před prací otevři [STAV.md](STAV.md) a zkontroluj pracovní strom.
 
 ## Větve a nasazení
 
-- Hlavní větev je `ccr-0bd17529-03aszn` a je v ní kód celého webu i hlídače. Nová práce vychází z ní a vrací se do ní.
+- Hlavní větev je `main` a je v ní kód celého webu i hlídače. Nová práce vychází z ní a vrací se do ní.
 - Nasazuje se z hlavní větve a jen na výslovný pokyn: web příkazem `npm run deploy` (Worker `prisovicke-ucho`), hlídač příkazem `npm run hlidac:deploy` (Worker `prisovicke-ucho-hlidac`). Nasazení ze starší větve by z webu odstranilo Kukátko nebo nový vzhled.
 
 ## Rozhodnutí, která platí při každé změně

@@ -4,7 +4,7 @@
 
 Projekt webu **prisovice.drbik.cz**, vlastního webu Tomáše o Příšovicích. Má tři stránky: Ucho (`/`), Tlampač (`/tlampac/`) a Kukátko (`/kukatko/`). Od webu Nezávislých má být úplně oddělený, pravidla jsou v [AGENTS.md](AGENTS.md).
 
-- **Hlavní větev** je `ccr-0bd17529-03aszn`. Od 27. 12. 2026 je v ní sloučený nový vzhled, Kukátko i hlídač. Další práce i nasazení webu a hlídače vychází z ní.
+- **Hlavní větev** je `main` (do 27. 12. 2026 `ccr-0bd17529-03aszn`). Od 27. 12. 2026 je v ní sloučený nový vzhled, Kukátko i hlídač. Další práce i nasazení webu a hlídače vychází z ní.
 - **Web** (Worker `prisovicke-ucho`) běží ve verzi ef004ffb se vzhledem Kyber.
 - **[Hlídání webu obce](docs/hlidani-webu.md)** (Worker `prisovicke-ucho-hlidac`) běží každé dvě hodiny od 6 do 22, verze 1a888295. Zprávy správci chodí do Telegramu (@PrisoviceBot).
 - **Zbývá:** ověřit první skutečnou novinku se shrnutím. Tomáš má rozhodnout o 24 kartách Nezávislých v indexu, o třech odkazech na jejich web v příspěvcích Tlampače a o `noindex`.
@@ -21,6 +21,8 @@ Projekt webu **prisovice.drbik.cz**, vlastního webu Tomáše o Příšovicích.
 - 26. 12. 2026 · Veřejný kanál v Telegramu s novinkami z webu obce, nápad Tomáše. Psal by do něj @PrisoviceBot jako správce kanálu. Návrh pravidel: jen nové položky se stavem `zverejneno` a s odkazem na původní stránku; chyby, zadržené položky a práce pro počítač zůstanou v soukromém chatu; popis kanálu řekne, že nejde o oficiální kanál obce. Doporučený postup: nejdřív pár týdnů sledovat novinky v soukromém chatu, potom rozhodnout. Je to rozšíření MVP, před prací je nutný souhlas Tomáše.
 
 ## Deník
+
+- 27. 12. 2026 · Claude: na pokyn Tomáše úklid větví. Hlavní větev přejmenována na `main`, sloučené větve a čtyři jejich pracovní složky smazány. Zůstává `claude/odpoved-zasedani` (otevřený PR 11, čeká na rozhodnutí) a místní `zaloha/hlidani-webu-pred-upravou`, tu nepushovat.
 
 - 27. 12. 2026 · Claude: na pokyn Tomáše nasazen web (verze ef004ffb-5024-4a06-a63f-9ebda123d829, kód f988d04), bez migrace. **Těsně předtím běžela ff677592-7bf0-4d6a-93d6-c2136bb242d3**, návrat: `npx wrangler rollback ff677592-7bf0-4d6a-93d6-c2136bb242d3`. Web se jmenuje prisovice.drbik.cz a jako provozovatel i autor Tlampače je uveden Tomáš Drbohlav (obojí v `src/lib/web.ts`). Z příspěvku o volbách odstraněno poděkování. 338 testů, `astro check` a build bez chyb, tři stránky ověřeny na ostré adrese.
 

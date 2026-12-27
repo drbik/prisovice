@@ -22,7 +22,7 @@ Projekt webu **prisovice.drbik.cz**, vlastního webu Tomáše o Příšovicích.
 
 ## Deník
 
-- 27. 12. 2026 · Claude: na pokyn Tomáše úklid větví. Hlavní větev přejmenována na `main`, sloučené větve a čtyři jejich pracovní složky smazány. Zůstává `claude/odpoved-zasedani` (otevřený PR 11, čeká na rozhodnutí) a místní `zaloha/hlidani-webu-pred-upravou`, tu nepushovat.
+- 27. 12. 2026 · Claude: na pokyn Tomáše úklid větví. Hlavní větev přejmenována na `main`, sloučené větve a čtyři jejich pracovní složky smazány. PR 11 (`claude/odpoved-zasedani`, zápis odpovědi k čekajícímu tématu) Tomáš zrušil, je zavřený bez sloučení a větev je smazaná (poslední commit a4cb1aa). Zůstává jen místní `zaloha/hlidani-webu-pred-upravou`, tu nepushovat.
 
 - 27. 12. 2026 · Claude: na pokyn Tomáše nasazen web (verze ef004ffb-5024-4a06-a63f-9ebda123d829, kód f988d04), bez migrace. **Těsně předtím běžela ff677592-7bf0-4d6a-93d6-c2136bb242d3**, návrat: `npx wrangler rollback ff677592-7bf0-4d6a-93d6-c2136bb242d3`. Web se jmenuje prisovice.drbik.cz a jako provozovatel i autor Tlampače je uveden Tomáš Drbohlav (obojí v `src/lib/web.ts`). Z příspěvku o volbách odstraněno poděkování. 338 testů, `astro check` a build bez chyb, tři stránky ověřeny na ostré adrese.
 

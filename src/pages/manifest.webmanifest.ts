@@ -1,7 +1,8 @@
-// Manifest aplikace (PWA, 13. 11. 2026): ucho jde přidat na plochu telefonu s Androidem i iPhonu a otevírá se
-// jako samostatná aplikace. Patří jen cestě /ucho, web Nezávislých se tím nemění. Endpoint místo souboru v public,
-// protože soubory z public se při sestavení kopírují mimo /ucho (do kořene domény, která patří webu).
+// Manifest aplikace (PWA, 13. 11. 2026): web jde přidat na plochu telefonu s Androidem i iPhonu a otevírá se
+// jako samostatná aplikace. Endpoint místo souboru v public,
+// aby adresy ikon doplnilo sestavení.
 import type { APIRoute } from 'astro';
+import { NAZEV_WEBU } from '../lib/web';
 import ikona192 from '../ikony/ucho-192.png';
 import ikona512 from '../ikony/ucho-512.png';
 
@@ -11,9 +12,9 @@ const zaklad = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
 export const GET: APIRoute = () => new Response(JSON.stringify({
   id: zaklad,
-  name: 'Příšovické ucho',
-  short_name: 'Ucho',
-  description: 'Namluvte nebo napište návrh či dotaz k dění v Příšovicích.',
+  name: NAZEV_WEBU,
+  short_name: 'Příšovice',
+  description: 'Dění v Příšovicích: Ucho, Tlampač a Kukátko.',
   lang: 'cs',
   start_url: zaklad,
   scope: zaklad,

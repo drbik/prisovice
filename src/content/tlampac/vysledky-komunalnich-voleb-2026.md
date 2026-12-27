@@ -12,8 +12,6 @@ V Příšovicích přišlo k volbám 9. a 10. října 510 z 1 020 zapsaných vol
 
 Každý volič mohl rozdělit až 15 hlasů. Hlas se kandidátovi mohl započítat i díky označení celé kandidátky. Uvedená procenta vyjadřují podíl z 6 499 rozdělených kandidátských hlasů. Z těchto součtů nelze vyčíst počet lidí, kteří označili přímo konkrétní jméno.
 
-Děkujeme všem, kdo přišli k volbám, a za důvěru, kterou jste dali kandidátům Rozumné cesty.
-
 ## Jak se po volbách vybírá vedení
 
 1. Výsledky lze napadnout ve lhůtě 10 dní od jejich vyhlášení Státní volební komisí. Při běžném průběhu pak dosavadní starosta svolá ustavující zasedání tak, aby se konalo do 15 dní po uplynutí této lhůty. Při včasném návrhu se termín řídí rozhodnutím soudu.

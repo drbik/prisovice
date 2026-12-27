@@ -3,6 +3,7 @@
 // Nejnovější zpráva je nahoře, celé texty jsou v rozbalovacích kartách. Mapu Tomáš nechtěl (26. 12. 2026).
 import type { MarkdownInstance } from 'astro';
 import Kresba from './Kresba.astro';
+import { PROVOZOVATEL } from '../lib/web';
 
 type Hlavicka = { title: string; date: string; project?: string };
 const soubory = import.meta.glob<MarkdownInstance<Hlavicka>>('../content/tlampac/*.md', { eager: true });
@@ -52,7 +53,7 @@ const perex = nejnovejsi?.soubor.rawContent().trim().split(/\r?\n\s*\r?\n/)[0].r
       </article>
     ))}
   </div>
-  <footer class="paticka"><p>Do Tlampače píší <a href="https://nezavisli-prisovice.cz/">Nezávislí pro Příšovice</a>.</p></footer>
+  <footer class="paticka"><p>Do Tlampače píše {PROVOZOVATEL}.</p></footer>
 </div>
 
 <script src="../skripty/tlampac.ts"></script>

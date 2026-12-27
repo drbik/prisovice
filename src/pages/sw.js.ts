@@ -5,11 +5,11 @@ import type { APIRoute } from 'astro';
 
 export const prerender = true;
 
-const BEZ_PRIPOJENI = '<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Příšovické ucho</title></head>'
+const BEZ_PRIPOJENI = '<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>prisovice.drbik.cz</title></head>'
   + '<body style="margin:0;padding:32px 20px;font-family:system-ui,sans-serif;color:#f3f4f6;background:#08080b">'
   + '<h1 style="font-size:1.6rem">Bez připojení</h1><p>Ucho potřebuje internet. Zkuste to znovu, až budete online.</p></body></html>';
 
-const SKRIPT = `// Příšovické ucho: service worker bez mezipaměti.
+const SKRIPT = `// prisovice.drbik.cz: service worker bez mezipaměti.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (udalost) => udalost.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (udalost) => {

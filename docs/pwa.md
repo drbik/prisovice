@@ -7,13 +7,13 @@
 - **Android (Chrome, Opera, Edge):** otevřít `https://prisovice.drbik.cz/`, v nabídce prohlížeče zvolit „Přidat na plochu“ nebo „Instalovat aplikaci“. Chrome někdy nabídne instalaci sám.
 - **iPhone (Safari):** otevřít stejnou adresu, tlačítko Sdílet, „Přidat na plochu“.
 
-Na ploše je ikona „Ucho“: jantarové ucho na černém podkladu. Ucho se otevře jako samostatná aplikace, bez adresního řádku.
+Na ploše je ikona s popiskem „Příšovice“: jantarové ucho na černém podkladu. Ucho se otevře jako samostatná aplikace, bez adresního řádku.
 
 ## Co k tomu patří
 
 | Soubor | K čemu |
 |---|---|
-| `src/pages/manifest.webmanifest.ts` | Manifest: název „Příšovické ucho“ (v kódu zatím beze změny), krátký název „Ucho“, start a rozsah `/`, zobrazení na celou obrazovku, tmavé barvy, ikony 192 a 512 px (i maskable). |
+| `src/pages/manifest.webmanifest.ts` | Manifest: název „prisovice.drbik.cz“, krátký název „Příšovice“, start a rozsah `/`, zobrazení na celou obrazovku, tmavé barvy, ikony 192 a 512 px (i maskable). |
 | `src/pages/sw.js.ts` | Service worker. Nic neukládá do mezipaměti, takže vzkazy ani odpovědi v telefonu nezůstávají a stránka je vždy čerstvá. Bez připojení ukáže krátkou zprávu „Bez připojení“. |
 | `src/skripty/pwa.ts` | Registrace service workeru, jen na ostré adrese (lokální vývoj ho neregistruje). |
 | `src/layouts/Zaklad.astro` | Odkaz na manifest, barva lišty a ikona a název pro iPhone. |

@@ -8,6 +8,7 @@ import Podani from './Podani.astro';
 import Temata from './Temata.astro';
 import Tlampac from './Tlampac.astro';
 import Zaklad from '../layouts/Zaklad.astro';
+import { NAZEV_WEBU, PROVOZOVATEL } from '../lib/web';
 
 interface Props {
   start: 'ucho' | 'tlampac' | 'kukatko';
@@ -15,11 +16,10 @@ interface Props {
 
 const { start } = Astro.props;
 const obrazovky = [
-  { id: 'ucho', nazev: 'Ucho', adresa: '/', titulek: 'Příšovické ucho' },
-  { id: 'tlampac', nazev: 'Tlampač', adresa: '/tlampac/', titulek: 'Tlampač · Příšovice' },
-  { id: 'kukatko', nazev: 'Kukátko', adresa: '/kukatko/', titulek: 'Kukátko · Příšovice' },
+  { id: 'ucho', nazev: 'Ucho', adresa: '/', titulek: `Ucho · ${NAZEV_WEBU}` },
+  { id: 'tlampac', nazev: 'Tlampač', adresa: '/tlampac/', titulek: `Tlampač · ${NAZEV_WEBU}` },
+  { id: 'kukatko', nazev: 'Kukátko', adresa: '/kukatko/', titulek: `Kukátko · ${NAZEV_WEBU}` },
 ];
-const web = 'https://nezavisli-prisovice.cz/';
 ---
 
 <Zaklad
@@ -64,7 +64,7 @@ const web = 'https://nezavisli-prisovice.cz/';
                 <footer class="paticka">
                   <p><strong>Zkušební provoz.</strong> Upravený vzkaz si můžete opravit a potvrdit. Potvrzený vzkaz se hned zveřejní ve feedu, bez jména autora. Na dotaz zkusíme najít odpověď na webu obce a na webu Nezávislých pro Příšovice.</p>
                   <p>K přepisu, úpravě textu a hledání odpovědí používáme Workers AI od Cloudflare. Nahrávku neukládáme, ukládáme jen potvrzený text vzkazu. Ucho není úředním kanálem obce a jeho odpovědi nejsou úředním vyjádřením obce.</p>
-                  <p>Provozují <a href={web} target="_top">Nezávislí pro Příšovice</a>.</p>
+                  <p>Web {NAZEV_WEBU} provozuje {PROVOZOVATEL}.</p>
                 </footer>
               </div>
             )}

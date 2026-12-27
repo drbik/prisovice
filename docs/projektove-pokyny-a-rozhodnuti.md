@@ -1,12 +1,10 @@
-# Příšovické ucho (prisovicke-ucho)
+# prisovice.drbik.cz: projektové pokyny a rozhodnutí
 
-Webová aplikace, kde občané Příšovic namluví návrh nebo dotaz. AI ho přepíše do spisovné češtiny a přiřadí k existujícímu tématu. Pak hledá odpověď na webu obce, a když ji nenajde, odpoví zastupitel. Nejde o chatbota: AI s uživatelem nevede dialog, jen zpracuje jeden vzkaz.
+Web prisovice.drbik.cz má tři stránky: Ucho, Tlampač a Kukátko. Tento dokument vznikl pro Ucho, proto o něm místy píše jako o celém webu.
 
-Provozovatel je tým Nezávislí pro Příšovice. Na hlasovacím lístku voleb 2026 kandidoval jako Rozumná cesta (kandidátka č. 2) a získal 9 z 15 mandátů. Aplikace není úředním kanálem obce.
+Ucho je stránka, kde občané Příšovic namluví návrh nebo dotaz. AI ho přepíše do spisovné češtiny a přiřadí k existujícímu tématu. Pak hledá odpověď na webu obce, a když ji nenajde, odpoví zastupitel. Nejde o chatbota: AI s uživatelem nevede dialog, jen zpracuje jeden vzkaz.
 
-Ucho je nadstavba webu nezavisli-prisovice.cz. V tom, co patří webu, platí zdroje jeho projektu (oddíl Soulad s webem Nezávislých).
-
-Vstupem bude grafika ucha na webu nezavisli-prisovice.cz. Po kliknutí se otevře rozhraní pro dotaz, přihlášení a odpovědi, aniž by člověk opustil web. Aplikaci proto stav tak, aby šla do webu vložit jedním skriptem nebo odkazem (F-09).
+Web je vlastní projekt Tomáše a má být úplně oddělený od webu nezavisli-prisovice.cz (Tomáš 27. 12. 2026). Není úředním kanálem obce. Starší rozhodnutí níže, podle kterých je Ucho nadstavbou webu Nezávislých, otevírá se z něj (F-09) nebo běží na `/ucho`, tím přestala platit.
 
 ## Zdroje mimo repozitář: jen ke čtení
 
@@ -38,7 +36,9 @@ Cloudová session k nim nemá přístup. V lokální session je zpřístupni jen
 
 Požadavky mají ID (F-01 až F-83) a prioritu MVP / Později / Zvážit. V commitech a kódu na ně odkazuj.
 
-## Soulad s webem Nezávislých
+## Dosavadní vazba na web Nezávislých
+
+Platí jen pro to, co z webu Nezávislých ještě zbývá (karty projektů v indexu, odkazy). Nové vazby se nepřidávají.
 
 Cesty jsou relativní ke složce `WEB_Prisovice`. Podrobná mapa je v `docs/oblasti-a-web.md`.
 
@@ -48,7 +48,7 @@ Cesty jsou relativní ke složce `WEB_Prisovice`. Podrobná mapa je v `docs/obla
 - **Vzhled:** Vlastní vzhled „Kyber“, schválně úplně jiný než web Nezávislých (Tomáš 26. 12. 2026). Tmavý podklad, neon podle stránky, písma Oxanium a IBM Plex Sans. Barvy jsou proměnné v `src/styly/zaklad.css`. Stránky Ucho, Tlampač a Kukátko zůstávají v každém případě vedle sebe, rolují se do strany a jsou jasně oddělené.
 - **Hlas textů:** `SIMPLE_COPY_PROMPT.md` je politický hlas karet webu. Odpovědi ucha jsou věcné, s citací a upozorněním, že nejde o úřední vyjádření obce. Výjimkou je převyprávění alternativním mluvčím (rozhodnutí z 13. 11. 2026).
 - **Hlavičky:** `src/lib/security-headers.ts` a `public/_headers` musí souhlasit, hlídá to `npm run test:security`. Mění se jen v projektu webu.
-- **Nasazení:** ucho má vlastní Worker pro cestu `/ucho`. Do Workeru webu `prisovice-nezavisli` se nikdy nenasazuje. Web se nasazuje jen v jeho projektu a jen na výslovný pokyn.
+- **Nasazení:** web má vlastní Worker `prisovicke-ucho` v kořeni prisovice.drbik.cz. Do Workeru webu `prisovice-nezavisli` se nikdy nenasazuje. Web se nasazuje jen v jeho projektu a jen na výslovný pokyn.
 - Když se ucho a web v něčem, co patří webu, liší, platí web. Rozdíl zapiš do `docs/oblasti-a-web.md`, web neopravuj odsud.
 
 ## Rozhodnutí (24. 10. 2026)

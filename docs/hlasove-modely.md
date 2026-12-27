@@ -4,7 +4,7 @@
 
 Projekt zkoušel hlasovou výuku angličtiny přes OpenAI Realtime, Speechmatics, agenta ElevenLabs a Gemini TTS. Testovalo se hlavně v Chromu na Androidu. Přepis české řeči v něm systematicky ověřený není.
 
-## Co z toho plyne pro Příšovické ucho
+## Co z toho plyne pro Ucho
 
 1. **Testovat na skutečném telefonu.** Desktop, simulované zobrazení ani mock nestačí. U F-05 to znamená Chrome na Androidu i Safari na iOS. iOS se v tom projektu netestoval.
 2. **Nahrát, odeslat, přepsat.** Na zpracování jednoho vzkazu stačí požadavek a odpověď. Realtime spojení otevírané při každém klepnutí (agent ElevenLabs) mělo na telefonu nepředvídatelnou latenci, až desítky sekund. Živý přepis (F-08) by realtime spojení potřeboval, proto dává smysl nechat ho ve stavu Zvážit.

@@ -1,10 +1,10 @@
 # Ucho jako aplikace na ploše telefonu (PWA)
 
-*Zadal Tomáš 13. 11. 2026 (krok 8.18 v [plan-mvp.md](plan-mvp.md)). Týká se jen cesty nezavisli-prisovice.cz/ucho, web Nezávislých se nemění.*
+*Zadal Tomáš 13. 11. 2026 (krok 8.18 v [plan-mvp.md](plan-mvp.md)). Od 26. 12. 2026 platí pro prisovice.drbik.cz.*
 
 ## Jak si ucho přidat na plochu
 
-- **Android (Chrome, Opera, Edge):** otevřít `https://nezavisli-prisovice.cz/ucho/`, v nabídce prohlížeče zvolit „Přidat na plochu“ nebo „Instalovat aplikaci“. Chrome někdy nabídne instalaci sám.
+- **Android (Chrome, Opera, Edge):** otevřít `https://prisovice.drbik.cz/`, v nabídce prohlížeče zvolit „Přidat na plochu“ nebo „Instalovat aplikaci“. Chrome někdy nabídne instalaci sám.
 - **iPhone (Safari):** otevřít stejnou adresu, tlačítko Sdílet, „Přidat na plochu“.
 
 Na ploše je ikona „Ucho“: jantarové ucho na černém podkladu. Ucho se otevře jako samostatná aplikace, bez adresního řádku.
@@ -13,7 +13,7 @@ Na ploše je ikona „Ucho“: jantarové ucho na černém podkladu. Ucho se ote
 
 | Soubor | K čemu |
 |---|---|
-| `src/pages/manifest.webmanifest.ts` | Manifest: název „Příšovické ucho“, krátký název „Ucho“, start a rozsah `/ucho/`, zobrazení na celou obrazovku, tmavé barvy, ikony 192 a 512 px (i maskable). |
+| `src/pages/manifest.webmanifest.ts` | Manifest: název „Příšovické ucho“ (v kódu zatím beze změny), krátký název „Ucho“, start a rozsah `/`, zobrazení na celou obrazovku, tmavé barvy, ikony 192 a 512 px (i maskable). |
 | `src/pages/sw.js.ts` | Service worker. Nic neukládá do mezipaměti, takže vzkazy ani odpovědi v telefonu nezůstávají a stránka je vždy čerstvá. Bez připojení ukáže krátkou zprávu „Bez připojení“. |
 | `src/skripty/pwa.ts` | Registrace service workeru, jen na ostré adrese (lokální vývoj ho neregistruje). |
 | `src/layouts/Zaklad.astro` | Odkaz na manifest, barva lišty a ikona a název pro iPhone. |

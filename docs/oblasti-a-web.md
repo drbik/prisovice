@@ -2,7 +2,9 @@
 
 *Stav k 6. 11. 2026. Zdroj: projekt webu ve složce WEB_Prisovice (jen ke čtení), poslední commit webu z 11. 10. 2026.*
 
-Ucho je nadstavba webu nezavisli-prisovice.cz. Web je jedna stránka s časovou osou: uskutečněné projekty, milník voleb 9. a 10. října 2026 a budoucí plány. Obsah vznikl pro volební kampaň. Po volbách web 11. 10. 2026 přidal povolební překryv s výsledky a dalším postupem. Karty projektů se od 1. 10. 2026 nezměnily. Oblasti před spuštěním přesto znovu porovnej s webem.
+**Od 27. 12. 2026 neplatí**, že je Ucho nadstavbou webu Nezávislých. Je to stránka samostatného webu prisovice.drbik.cz a části o vložení do webu a o adrese `/ucho` jsou jen historie. Karty projektů Ucho zatím dál čte.
+
+Web nezavisli-prisovice.cz je jedna stránka s časovou osou: uskutečněné projekty, milník voleb 9. a 10. října 2026 a budoucí plány. Obsah vznikl pro volební kampaň. Po volbách web 11. 10. 2026 přidal povolební překryv s výsledky a dalším postupem. Karty projektů se od 1. 10. 2026 nezměnily. Oblasti před spuštěním přesto znovu porovnej s webem.
 
 ## Znalosti v projektu webu
 

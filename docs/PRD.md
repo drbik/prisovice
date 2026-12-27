@@ -1,4 +1,6 @@
-# PRD: Příšovické ucho
+# PRD: Ucho (stránka webu prisovice.drbik.cz)
+
+> **Změna 27. 12. 2026:** web se jmenuje prisovice.drbik.cz a „Ucho“ je jen jedna z jeho stránek, vedle Tlampače a Kukátka. Web je vlastní projekt Tomáše, úplně oddělený od webu nezavisli-prisovice.cz. Místa níže, která uvádějí název „Příšovické ucho“, Nezávislé jako provozovatele, vstup z jejich webu nebo adresu `/ucho`, už neplatí.
 
 6. 11. 2026 · verze 0.9 (návrh k revizi)
 

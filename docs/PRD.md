@@ -349,7 +349,7 @@ Ucho je nadstavba webu nezavisli-prisovice.cz, proto v tom, co patří webu, pla
 | Název provozovatele | `src/content/akce-prisovice-timeline.md`, upřesnění z 1. 10. 2026 | Na webu Nezávislí pro Příšovice, na hlasovacím lístku Rozumná cesta, kandidátka č. 2. Ucho nikdy netvrdí, že se kandidátka jmenuje Nezávislí pro Příšovice. |
 | Fakta o projektech | `src/content/akce-prisovice-timeline.md` | Faktický master včetně neveřejných záměrů a neověřených údajů. Ucho z něj nebere nic, co není v publikované kartě. |
 | Oblasti | `src/content/projects/` | Pět karet budoucích projektů dává oblasti MVP. Oblast se páruje se slugem karty. |
-| Vzhled | `DESIGN_SPEC.md`, barvy v `src/pages/index.astro` | Stejné barvy a písma: tmavě zelená, cihlový akcent, patkové nadpisy. Kontrast textu nejméně 4,5 : 1. |
+| Vzhled | Nepřebírá se | Vlastní vzhled „Kyber“, schválně úplně jiný než web Nezávislých (Tomáš 26. 12. 2026). Tmavý podklad, neon podle stránky, písma Oxanium a IBM Plex Sans. Barvy jsou proměnné v `src/styly/zaklad.css`. Kontrast textu nejméně 4,5 : 1. |
 | Hlas textů | `SIMPLE_COPY_PROMPT.md` | Platí jen pro karty webu. Odpovědi ucha jsou věcné, s citací a upozorněním, že nejde o úřední vyjádření obce. |
 | Hlavičky | `src/lib/security-headers.ts`, `public/_headers` | Dnes zakazují mikrofon i cizí skripty a rámy. Varianty vložení jsou v `docs/oblasti-a-web.md`. |
 | Nasazení | Worker `prisovice-nezavisli`, `npm run deploy` | Ucho má vlastní Worker pro cestu /ucho a do Workeru webu se nenasazuje. |
@@ -465,7 +465,7 @@ Rozhodnuté otázky jsou zaškrtnuté. Testování MVP žádná z otevřených o
 - [x] **Kanál v MVP:** jen Telegram, e-mail přijde před ostrým spuštěním.
 - [x] **Hlasování v MVP:** bez ověření pobytu hlasuje každý přihlášený (rozhodnuto 24. 10. 2026).
 - [x] **Seznam projektů:** načetla ho lokální session 1. 11. 2026 ze složky webu `WEB_Prisovice`, jen ke čtení. Projekty, oblasti a mapa znalostí webu jsou v repozitáři v `docs/oblasti-a-web.md`.
-- [x] **Doména a vzhled:** ucho poběží na nezavisli-prisovice.cz/ucho a testuje se rovnou na této ostré adrese (rozhodnuto 6. 11. 2026). Vzhled převezme z webu Nezávislých, grafika ucha vznikne v projektu webu.
+- [x] **Doména a vzhled:** ucho poběží na nezavisli-prisovice.cz/ucho a testuje se rovnou na této ostré adrese (rozhodnuto 6. 11. 2026). Vzhled měl převzít z webu Nezávislých, od 26. 12. 2026 má vlastní. Grafika ucha vznikne v projektu webu.
 - [ ] **Správce osobních údajů:** kdo bude podle GDPR správcem? Sdružení nezávislých kandidátů není právnická osoba, takže spolek, nebo konkrétní člověk?
 - [ ] **Zdroj pro projekty:** mají se odpovědi o projektech brát i z nezavisli-prisovice.cz, nebo jen z prisovice.cz? Pokud ano, tak jen z publikovaných karet webu. Jeho faktický podklad (timeline) obsahuje neveřejné a neověřené údaje.
 - [ ] **Podněty od neobčanů:** smějí po ostrém spuštění podávat podněty i lidé bez trvalého pobytu v Příšovicích?

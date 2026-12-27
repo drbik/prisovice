@@ -229,8 +229,8 @@ describe('ověření modelem: jméno soukromé osoby', () => {
 });
 
 describe('POST /api/dotaz s průběhem', () => {
-  const PUVOD = 'https://nezavisli-prisovice.cz';
-  const pozadavek = (hlavicky: Record<string, string> = {}) => new Request(`${PUVOD}/ucho/api/dotaz`, {
+  const PUVOD = 'https://prisovice.drbik.cz';
+  const pozadavek = (hlavicky: Record<string, string> = {}) => new Request(`${PUVOD}/api/dotaz`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', accept: TYP_PRUBEHU, origin: PUVOD, 'cf-connecting-ip': '192.0.2.1', ...hlavicky },
     body: JSON.stringify({ text: DOTAZ, typ: 'dotaz' }),

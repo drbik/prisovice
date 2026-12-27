@@ -60,15 +60,10 @@ export interface Podklad {
   text: string;
 }
 
-// Markdown převede na prostý text tak, jak ho dávají stránky: bez značek nadpisů, tučného písma a odkazů,
-// tabulky po řádcích s buňkami oddělenými svislou čárou. Text zůstává doslovný, ze kterého se citují věty.
-export function precistPodklad(markdown: string): Podklad | null {
-  const radky = markdown.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n').split('\n');
-  const prvni = radky.findIndex((radek) => radek.trim());
-  const nadpis = prvni === -1 ? null : /^#\s+(.+?)\s*#*\s*$/.exec(radky[prvni]);
-  if (!nadpis) return null;
+// Řádky Markdownu jako prostý text. Používá ho i převod .docx a .odt v cloudu, který vrací Markdown.
+export function textMarkdownu(radky: string[]) {
   const vystup: string[] = [];
-  for (const surovy of radky.slice(prvni + 1)) {
+  for (const surovy of radky) {
     let radek = surovy.trim();
     // Oddělovač záhlaví tabulky: | --- | ---: |
     if (/^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/.test(radek)) continue;
@@ -83,6 +78,16 @@ export function precistPodklad(markdown: string): Podklad | null {
     }
     vystup.push(radek.replace(/[\u00a0\u2007\u202f]/g, ' ').replace(/[ \t]+/g, ' ').trim());
   }
-  const text = vystup.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return vystup.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+// Markdown převede na prostý text tak, jak ho dávají stránky: bez značek nadpisů, tučného písma a odkazů,
+// tabulky po řádcích s buňkami oddělenými svislou čárou. Text zůstává doslovný, ze kterého se citují věty.
+export function precistPodklad(markdown: string): Podklad | null {
+  const radky = markdown.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n').split('\n');
+  const prvni = radky.findIndex((radek) => radek.trim());
+  const nadpis = prvni === -1 ? null : /^#\s+(.+?)\s*#*\s*$/.exec(radky[prvni]);
+  if (!nadpis) return null;
+  const text = textMarkdownu(radky.slice(prvni + 1));
   return text ? { nazev: nadpis[1].trim(), text } : null;
 }

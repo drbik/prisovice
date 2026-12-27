@@ -10,7 +10,7 @@ export const TYP_PRUBEHU = 'application/x-ndjson';
 
 // Tenká vrstva nad moduly podani, odpovedi a ai. Sama nic nerozhoduje, jen převádí výsledky na HTTP.
 export function vytvorApi(z: ZavislostiDotazu & ZavislostiStylu) {
-  const api = new Hono().basePath('/ucho/api');
+  const api = new Hono().basePath('/api');
 
   api.use(async (c, next) => {
     await next();

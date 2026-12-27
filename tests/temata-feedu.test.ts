@@ -16,7 +16,7 @@ import { presunoutVzkaz, prevestVzkazy, sestavitFeed, skrytTema, skrytVzkaz, slo
 import type { CastOdpovedi, TemaFeedu, VolbaTematu } from '../src/lib/vzkazy/typy';
 import { vytvorPametoveUloziste } from '../src/lib/vzkazy/uloziste';
 
-const PUVOD = 'https://nezavisli-prisovice.cz';
+const PUVOD = 'https://prisovice.drbik.cz';
 const KLIC = 'testovaci-klic';
 
 const STREDISKO: ZdrojovyDokument = {
@@ -78,7 +78,7 @@ function sestavit(moznosti: Parameters<typeof vytvorFalesneAi>[0] & { useky?: Na
   return { api, uloziste, log, useky, z: { uloziste, ai: falesna.ai, ukazky }, ...falesna };
 }
 
-const pozadavek = (cesta: string, telo: unknown, accept = TYP_PRUBEHU) => new Request(`${PUVOD}/ucho/api${cesta}`, {
+const pozadavek = (cesta: string, telo: unknown, accept = TYP_PRUBEHU) => new Request(`${PUVOD}/api${cesta}`, {
   method: 'POST',
   headers: { 'content-type': 'application/json', origin: PUVOD, 'cf-connecting-ip': '192.0.2.1', accept },
   body: JSON.stringify(telo),

@@ -11,8 +11,8 @@ import type { NalezenyUsek, ZdrojovyDokument } from '../src/lib/odpovedi/typy';
 import { UPOZORNENI, datumZdroje, hlavickaUseku } from '../src/lib/odpovedi/zdroje';
 import type { VysledekDotazu } from '../src/lib/odpovedi/zpracovani';
 
-const ADRESA = 'https://nezavisli-prisovice.cz/ucho/api/dotaz';
-const PUVOD = 'https://nezavisli-prisovice.cz';
+const ADRESA = 'https://prisovice.drbik.cz/api/dotaz';
+const PUVOD = 'https://prisovice.drbik.cz';
 const DOTAZ = 'Kolik stojí pronájem sálu v Sokolovně na oslavu?';
 
 const ZAPIS: ZdrojovyDokument = {

@@ -13,7 +13,7 @@ import { odpovedetPoCastech } from '../../src/lib/odpovedi/casti';
 import type { VysledekOdpovedi } from '../../src/lib/odpovedi/odpoved';
 import { VERZE_PROMPTU_ODPOVEDI } from '../../src/lib/odpovedi/prompt-odpovedi';
 import { pripojitCloudflare } from './cloudflare';
-import { SLOZKA_DAT } from './nastaveni';
+import { SLOZKA_DAT } from './slozka';
 import { nacistJson, ulozitJson } from './spolecne';
 
 interface Otazka {

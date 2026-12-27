@@ -1,20 +1,17 @@
 // Krok 8.4: z uložených HTML, PDF a dokumentů Word a ODT vytáhne text, rozdělí ho na úseky a sestaví
 // Zdrojové dokumenty (npm run index:zpracovat). Čte jen složku dat ze stahování, nic nestahuje.
 // Text z Wordu a z OCR připraví předem npm run index:word a npm run index:ocr (rozšíření z 10. 11. 2026).
-import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { TypDokumentu, Usek, ZdrojovyDokument } from '../../src/lib/odpovedi/typy';
-import { hlavickaUseku } from '../../src/lib/odpovedi/zdroje';
 import { precistKarty } from './karty';
-import { CLANKY_BEZ_OCR_OBRAZKU, MAX_OBRAZKU_CLANKU, SLOZKA_DAT, WEB_NEZAVISLYCH } from './nastaveni';
-import { MIN_ZNAKU_STRANY, textPdf } from './pdf';
+import { WEB_NEZAVISLYCH, WEB_OBCE } from './nastaveni';
+import { SLOZKA_DAT } from './slozka';
+import { textPdf } from './pdf';
 import { precistPodklad, precistTlampac } from './nezavisli';
-import { jeCitelnyObrazek, jeCitelnyOcr, textOcr, textWordu } from './prevod';
 import {
   formatPrilohy,
-  mesicNahrani,
   nacistJson,
   souborOcr,
   souborOcrObrazku,
@@ -24,17 +21,25 @@ import {
   type StavStazeni,
   type ZaznamSeznamu,
 } from './spolecne';
-import { rozdelitNaUseky, type CastDokumentu } from './useky';
+import {
+  cistObrazky,
+  datumClanku,
+  dokumentClanku,
+  dokumentKarty,
+  dokumentPdf,
+  dokumentPodkladu,
+  dokumentTlampace,
+  dokumentUvodu,
+  dokumentWordu,
+  podkladPrilohy,
+  sestavitDokument,
+  textObrazku,
+  vybratRodice,
+  type NovyDokument,
+  type RodicPrilohy,
+} from './sestaveni';
+import { castiUvodu, precistUvod, type PolozkaTextuUvodu, type PolozkaUvodu } from './uvod';
 import { rozebratClanek, type Clanek, type ZaznamRest } from './wordpress';
-
-// Stránka úřední desky bývá jen obálka s odkazy na PDF. Bez vlastního textu do indexu nejde.
-// U stálé stránky stačí i seznam odkazů (třeba Formuláře ke stažení), když je dost dlouhý.
-const MIN_VLASTNIHO_TEXTU = { 'uredni-deska': 80, aktualita: 30, stranka: 30 } as const;
-const MIN_TEXTU_STALE_STRANKY = 80;
-const OBECNE_ODKAZY = /^(zde|tady|sem|odkaz|ke stažení|stáhnout|pdf|dokument|příloha|více)$/i;
-
-const sha = (algoritmus: string, text: string) => createHash(algoritmus).update(text).digest('hex');
-const idDokumentu = (url: string) => sha('sha1', url).slice(0, 16);
 
 const stav = await nacistJson<StavStazeni>(souborStavu(), { html: {}, pdf: {}, karty: null });
 const seznam = await nacistJson<ZaznamSeznamu[]>(path.join(SLOZKA_DAT, 'seznam.json'), []);
@@ -59,41 +64,32 @@ const zprava = {
   obrazky: [] as { url: string; nazev: string; obrazku: number }[],
   // Příspěvky Tlampače a soubory podkladů webu Nezávislých.
   nezavisli: [] as { url: string; nazev: string; znaku: number }[],
+  // Hlavní stránka obce (15. 11. 2026): pozvánky a oznámení, které se nepodařilo spojit s aktualitou v indexu.
+  uvod: { pozvanek: 0, oznameni: 0, bezClanku: [] as string[] },
 };
 const otisky = new Map<string, string>();
 const nacistText = async (soubor: string) => (existsSync(path.join(SLOZKA_DAT, soubor)) ? fs.readFile(path.join(SLOZKA_DAT, soubor), 'utf8') : null);
 const jeStazeno = (z: ZaznamSeznamu) => z.stav === 'stazeno' || z.stav === 'beze-zmeny';
 
-function pridat(dokument: Omit<ZdrojovyDokument, 'id' | 'otisk'>, casti: CastDokumentu[]) {
-  const text = casti.map((c) => c.text).join('\n\n');
-  const otisk = sha('sha256', text);
+function pridat(novy: NovyDokument) {
+  const hotovy = sestavitDokument(novy);
+  const { url, otisk } = hotovy.dokument;
   const stejny = otisky.get(otisk);
   if (stejny) {
-    zprava.duplicity.push({ url: dokument.url, stejnyJako: stejny });
+    zprava.duplicity.push({ url, stejnyJako: stejny });
     return;
   }
-  otisky.set(otisk, dokument.url);
-  const hotovy: ZdrojovyDokument = { ...dokument, id: idDokumentu(dokument.url), otisk };
-  dokumenty.push(hotovy);
-  for (const [poradi, usek] of rozdelitNaUseky(casti).entries()) {
-    useky.push({
-      id: `${hotovy.id}-${poradi}`,
-      dokumentId: hotovy.id,
-      poradi,
-      strana: usek.strana,
-      hlavicka: hlavickaUseku(hotovy, usek.strana),
-      text: usek.text,
-    });
-  }
+  otisky.set(otisk, url);
+  dokumenty.push(hotovy.dokument);
+  useky.push(...hotovy.useky);
 }
 
 // 1. Stránky, aktuality a úřední deska. Zároveň se sbírají stránky, které odkazují na přílohy.
-interface Rodic { url: string; typ: TypDokumentu; nazev: string; datum: string | null; pocetPriloh: number; textOdkazu: string }
-const rodice = new Map<string, Rodic[]>();
-const PORADI_RODICU: TypDokumentu[] = ['uredni-deska', 'aktualita', 'stranka'];
+const rodice = new Map<string, RodicPrilohy[]>();
+const clanky = new Map<string, PolozkaTextuUvodu>();
 
 for (const zaznam of seznam) {
-  if (zaznam.typ === 'pdf' || zaznam.typ === 'karty' || zaznam.typ === 'nezavisli' || zaznam.typ === 'obrazek' || !jeStazeno(zaznam)) continue;
+  if (zaznam.typ === 'pdf' || zaznam.typ === 'karty' || zaznam.typ === 'nezavisli' || zaznam.typ === 'obrazek' || zaznam.typ === 'uvod' || !jeStazeno(zaznam)) continue;
   const ulozeny = stav.html[zaznam.url];
   const clanek: Clanek | null = rozebratClanek(await fs.readFile(path.join(SLOZKA_DAT, ulozeny.soubor), 'utf8'), zaznam.url);
   if (!clanek) continue;
@@ -103,42 +99,49 @@ for (const zaznam of seznam) {
     seznamRodicu.push({ url: zaznam.url, typ: zaznam.typ, nazev: clanek.nazev, datum: zaznam.datum ?? null, pocetPriloh: pdf.length, textOdkazu: odkaz.text });
     rodice.set(odkaz.url, seznamRodicu);
   }
-  // Text pozvánek a plakátů z OCR obrázků. Fotogalerie (víc obrázků) se nečtou, nečitelný text se nepřidá.
   const zObrazku: string[] = [];
-  if (zaznam.typ !== 'stranka' && clanek.obrazky.length <= MAX_OBRAZKU_CLANKU && !CLANKY_BEZ_OCR_OBRAZKU.test(zaznam.url)) {
+  if (cistObrazky(clanek, zaznam.typ, zaznam.url)) {
     for (const obrazek of clanek.obrazky) {
-      const surovy = await nacistText(souborOcrObrazku(obrazek));
-      const text = surovy === null ? '' : textOcr(surovy);
-      if (jeCitelnyObrazek(text)) zObrazku.push(text);
+      const text = textObrazku(await nacistText(souborOcrObrazku(obrazek)));
+      if (text) zObrazku.push(text);
     }
   }
-  let vlastniText = clanek.text;
-  for (const odkaz of clanek.dokumenty) if (odkaz.text) vlastniText = vlastniText.replaceAll(odkaz.text, '');
-  const dostVlastnihoTextu = zObrazku.length > 0 || vlastniText.replace(/\s+/g, ' ').trim().length >= MIN_VLASTNIHO_TEXTU[zaznam.typ];
-  const seznamOdkazu = zaznam.typ === 'stranka' && clanek.text.length >= MIN_TEXTU_STALE_STRANKY;
-  if (!dostVlastnihoTextu && !seznamOdkazu) {
+  const vstup = { url: zaznam.url, typ: zaznam.typ, clanek, rest: rest[zaznam.url] ?? null, lastmod: ulozeny.lastmod, stazeno: ulozeny.stazeno, zObrazku };
+  // Pro hlavní stránku: pozvánky a oznámení jsou aktuality, jejich název, datum a text plakátu se berou odsud.
+  clanky.set(zaznam.url, { nazev: clanek.nazev, url: zaznam.url, zverejneno: datumClanku(vstup), plakat: zObrazku.length ? zObrazku.join('\n') : null });
+  const novy = dokumentClanku(vstup);
+  if (!novy) {
     zprava.obalky += 1;
     if (zaznam.typ !== 'uredni-deska' && !pdf.length) zprava.bezTextu.push(zaznam.url);
     continue;
   }
-  const r = rest[zaznam.url];
-  // Název řekne, že text pochází z OCR obrázku a může obsahovat chyby rozpoznání. Rozhoduje pozvánka sama.
-  let nazev = clanek.nazev;
-  if (zObrazku.length) {
-    nazev += vlastniText.replace(/\s+/g, ' ').trim().length >= MIN_VLASTNIHO_TEXTU[zaznam.typ] ? ' (část textu rozpoznaná z obrázku)' : ' (text rozpoznaný z obrázku)';
-    zprava.obrazky.push({ url: zaznam.url, nazev, obrazku: zObrazku.length });
+  if (zObrazku.length) zprava.obrazky.push({ url: zaznam.url, nazev: novy.dokument.nazev, obrazku: zObrazku.length });
+  pridat(novy);
+}
+
+// 1a. Hlavní stránka obce (15. 11. 2026, hlášení Tomáše): plakáty s pozvánkami na akce a nejnovější oznámení. Pozvánky jsou
+// aktuality jen s nadpisem a obrázkem a obecný dotaz „jaké akce“ je v indexu nenašel. Nadpis, datum a text plakátu bere
+// dokument z aktualit zpracovaných výše, takže stránka sama žádný vlastní text nemá.
+{
+  const zaznam = seznam.find((z) => z.typ === 'uvod' && jeStazeno(z));
+  const html = zaznam && stav.uvod ? await nacistText('uvod.html') : null;
+  if (html && stav.uvod) {
+    const uvod = precistUvod(html, `${WEB_OBCE}/`);
+    const spojit = (polozky: PolozkaUvodu[]) => polozky.flatMap((p) => {
+      const clanek = clanky.get(p.url);
+      if (!clanek) zprava.uvod.bezClanku.push(p.url);
+      return clanek ? [clanek] : [];
+    });
+    const plakaty = spojit(uvod.pozvanky);
+    const oznameni = spojit(uvod.oznameni);
+    // Oznámení s plakátem (beseda, divadlo) je pozvánka. Ostatní jsou jen seznam nadpisů.
+    const pozvanky = [...plakaty, ...oznameni.filter((o) => o.plakat)];
+    const ostatni = oznameni.filter((o) => !o.plakat);
+    zprava.uvod.pozvanek = pozvanky.length;
+    zprava.uvod.oznameni = ostatni.length;
+    const casti = castiUvodu(stav.uvod.stazeno, pozvanky, ostatni);
+    if (casti.length) pridat(dokumentUvodu(stav.uvod.stazeno, casti));
   }
-  pridat({
-    url: zaznam.url,
-    nazev,
-    web: 'prisovice.cz',
-    typ: zaznam.typ,
-    zverejneno: zaznam.typ === 'uredni-deska' ? clanek.datum : r?.date.slice(0, 10) ?? clanek.datum,
-    zmeneno: r?.modified.slice(0, 10) ?? ulozeny.lastmod?.slice(0, 10) ?? null,
-    mesicNahrani: null,
-    stazeno: ulozeny.stazeno,
-    nadrazenyUrl: null,
-  }, [{ strana: null, text: [clanek.text, ...zObrazku].filter(Boolean).join('\n\n') }]);
 }
 
 // 1b. Stará úřední deska na prisovice.e-obec.cz (14. 11. 2026): název a datum vyvěšení dává deska sama. Když stejný dokument
@@ -152,28 +155,12 @@ for (const [url, d] of Object.entries(stav.eobec ?? {})) {
 
 const prilohyKeZpracovani = seznam.filter((z) => z.typ === 'pdf' && jeStazeno(z));
 for (const [poradi, zaznam] of prilohyKeZpracovani.entries()) {
-  const kandidati = (rodice.get(zaznam.url) ?? []).sort((a, b) => PORADI_RODICU.indexOf(a.typ) - PORADI_RODICU.indexOf(b.typ));
-  const rodic = kandidati[0];
+  const rodic = vybratRodice(rodice.get(zaznam.url) ?? []);
   if (!rodic) {
     zprava.chyby.push({ url: zaznam.url, hlaska: 'Chybí stránka, která na přílohu odkazuje.' });
     continue;
   }
-  const souborPrilohy = decodeURIComponent(new URL(zaznam.url).pathname.split('/').at(-1) ?? '');
-  let nazev = rodic.nazev;
-  if (rodic.pocetPriloh > 1 || !nazev) {
-    const popis = rodic.textOdkazu && !OBECNE_ODKAZY.test(rodic.textOdkazu) && rodic.textOdkazu !== nazev ? rodic.textOdkazu : souborPrilohy;
-    nazev = nazev ? `${nazev} – ${popis}` : popis;
-  }
-  const dokument = {
-    url: zaznam.url,
-    web: 'prisovice.cz',
-    typ: 'pdf',
-    zverejneno: rodic.typ === 'stranka' ? null : rodic.datum,
-    zmeneno: null,
-    mesicNahrani: mesicNahrani(zaznam.url),
-    stazeno: stav.pdf[zaznam.url].stazeno,
-    nadrazenyUrl: rodic.url,
-  } as const;
+  const podklad = podkladPrilohy(zaznam.url, rodic, stav.pdf[zaznam.url].stazeno);
 
   if (formatPrilohy(zaznam.url) === 'word') {
     const surovy = await nacistText(souborTextuWordu(zaznam.url));
@@ -181,13 +168,11 @@ for (const [poradi, zaznam] of prilohyKeZpracovani.entries()) {
       zprava.chyby.push({ url: zaznam.url, hlaska: 'Chybí text z Wordu. Spusťte npm run index:word.' });
       continue;
     }
-    const text = textWordu(surovy);
-    if (text.replace(/\s+/g, '').length < MIN_ZNAKU_STRANY) {
-      zprava.bezTextu.push(zaznam.url);
-      continue;
-    }
-    zprava.word.push({ url: zaznam.url, nazev, znaku: text.length });
-    pridat({ ...dokument, nazev }, [{ strana: null, text }]);
+    const novy = dokumentWordu(podklad, surovy);
+    if (novy) {
+      zprava.word.push({ url: zaznam.url, nazev: podklad.nazev, znaku: novy.casti[0].text.length });
+      pridat(novy);
+    } else zprava.bezTextu.push(zaznam.url);
     continue;
   }
 
@@ -198,51 +183,27 @@ for (const [poradi, zaznam] of prilohyKeZpracovani.entries()) {
     zprava.chyby.push({ url: zaznam.url, hlaska: chyba instanceof Error ? chyba.message.slice(0, 200) : 'neznámá chyba' });
     continue;
   }
-  // Strana bez textové vrstvy dostane text z OCR, když je čitelný. Výkresy a mapy zůstanou mimo index.
-  const zOcr: number[] = [];
-  for (const strana of strany) {
-    if (strana.text.replace(/\s+/g, '').length >= MIN_ZNAKU_STRANY) continue;
-    const surovy = await nacistText(souborOcr(zaznam.url, strana.strana));
-    if (surovy === null) continue;
-    const text = textOcr(surovy);
-    if (jeCitelnyOcr(text)) {
-      strana.text = text;
-      zOcr.push(strana.strana);
-    } else if (text) {
-      zprava.ocrNecitelne.push({ url: zaznam.url, strana: strana.strana });
-    }
+  const ocr = new Map<number, string>();
+  for (const { strana } of strany) {
+    const surovy = await nacistText(souborOcr(zaznam.url, strana));
+    if (surovy !== null) ocr.set(strana, surovy);
   }
-  const sTextem = strany.filter((s) => s.text.replace(/\s+/g, '').length >= MIN_ZNAKU_STRANY);
-  if (!sTextem.length) {
-    zprava.skeny.push({ url: zaznam.url, nazev, stran: strany.length });
+  const { novy, zOcr, necitelne, bezTextu } = dokumentPdf(podklad, strany, ocr);
+  for (const strana of necitelne) zprava.ocrNecitelne.push({ url: zaznam.url, strana });
+  if (!novy) {
+    zprava.skeny.push({ url: zaznam.url, nazev: podklad.nazev, stran: strany.length });
     continue;
   }
-  if (sTextem.length < strany.length) {
-    zprava.castecneSkeny.push({ url: zaznam.url, nazev, stranBezTextu: strany.filter((s) => !sTextem.includes(s)).map((s) => s.strana) });
-  }
-  // Název řekne, že text pochází z OCR a může obsahovat chyby rozpoznání. Rozhoduje znění dokumentu.
-  if (zOcr.length) {
-    nazev += zOcr.length === sTextem.length ? ' (text rozpoznaný ze skenu)' : ' (část textu rozpoznaná ze skenu)';
-    zprava.ocr.push({ url: zaznam.url, nazev, strany: zOcr });
-  }
-  pridat({ ...dokument, nazev }, sTextem.map((s) => ({ strana: s.strana, text: s.text })));
+  if (bezTextu.length) zprava.castecneSkeny.push({ url: zaznam.url, nazev: podklad.nazev, stranBezTextu: bezTextu });
+  if (zOcr.length) zprava.ocr.push({ url: zaznam.url, nazev: novy.dokument.nazev, strany: zOcr });
+  pridat(novy);
   if ((poradi + 1) % 25 === 0) console.log(`Přílohy ${poradi + 1}/${prilohyKeZpracovani.length}`);
 }
 
 // 3. Karty projektů z ostrého webu Nezávislých. Jedna karta je jeden dokument.
 if (stav.karty) {
   for (const karta of precistKarty(await fs.readFile(path.join(SLOZKA_DAT, 'karty.html'), 'utf8'))) {
-    pridat({
-      url: `${WEB_NEZAVISLYCH}/#${karta.slug}`,
-      nazev: karta.nazev,
-      web: 'nezavisli-prisovice.cz',
-      typ: 'karta',
-      zverejneno: null,
-      zmeneno: null,
-      mesicNahrani: null,
-      stazeno: stav.karty.stazeno,
-      nadrazenyUrl: null,
-    }, [{ strana: null, text: karta.text }]);
+    pridat(dokumentKarty(karta, stav.karty.stazeno));
   }
 }
 
@@ -252,10 +213,9 @@ for (const zaznam of seznam.filter((z) => z.typ === 'nezavisli' && jeStazeno(z))
   const ulozeny = stav.nezavisli?.soubory[zaznam.url];
   if (!ulozeny) continue;
   const obsah = await fs.readFile(path.join(SLOZKA_DAT, ulozeny.soubor), 'utf8');
-  const spolecne = { web: 'nezavisli-prisovice.cz', zmeneno: null, mesicNahrani: null, stazeno: ulozeny.stazeno, nadrazenyUrl: null } as const;
   if (zaznam.url === `${WEB_NEZAVISLYCH}/tlampac`) {
     for (const p of precistTlampac(obsah)) {
-      pridat({ ...spolecne, url: `${WEB_NEZAVISLYCH}/tlampac/#${p.id}`, nazev: `Tlampač: ${p.nazev}`, typ: 'aktualita', zverejneno: p.datum }, [{ strana: null, text: p.text }]);
+      pridat(dokumentTlampace(p, ulozeny.stazeno));
       zprava.nezavisli.push({ url: `${WEB_NEZAVISLYCH}/tlampac/#${p.id}`, nazev: `Tlampač: ${p.nazev}`, znaku: p.text.length });
     }
   } else if (/\.md$/i.test(zaznam.url)) {
@@ -264,7 +224,7 @@ for (const zaznam of seznam.filter((z) => z.typ === 'nezavisli' && jeStazeno(z))
       zprava.chyby.push({ url: zaznam.url, hlaska: 'Podklad nemá nadpis nebo text.' });
       continue;
     }
-    pridat({ ...spolecne, url: zaznam.url, nazev: `Podklady: ${podklad.nazev}`, typ: 'stranka', zverejneno: null }, [{ strana: null, text: podklad.text }]);
+    pridat(dokumentPodkladu(zaznam.url, podklad, ulozeny.stazeno));
     zprava.nezavisli.push({ url: zaznam.url, nazev: `Podklady: ${podklad.nazev}`, znaku: podklad.text.length });
   }
 }
@@ -285,4 +245,5 @@ for (const [typ, s] of Object.entries(souhrn)) console.log(`  ${typ}: ${s.dokume
 console.log(`Obálek bez vlastního textu ${zprava.obalky}, skenů ${zprava.skeny.length}, PDF se stranami bez textu ${zprava.castecneSkeny.length}, duplicit ${zprava.duplicity.length}, chyb ${zprava.chyby.length}.`);
 console.log(`Web Nezávislých: Tlampač a podklady ${zprava.nezavisli.length} dokumentů.`);
 console.log(`Aktuality a položky desky s textem z obrázku ${zprava.obrazky.length}.`);
+console.log(`Hlavní stránka: ${zprava.uvod.pozvanek} pozvánek, ${zprava.uvod.oznameni} oznámení, bez článku v indexu ${zprava.uvod.bezClanku.length}.`);
 console.log(`Word a ODT ${zprava.word.length}, PDF s textem z OCR ${zprava.ocr.length} (${zprava.ocr.reduce((s, o) => s + o.strany.length, 0)} stran), nečitelných stran OCR ${zprava.ocrNecitelne.length}.`);

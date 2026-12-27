@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { SLOZKA_DAT } from './nastaveni';
+import { SLOZKA_DAT } from './slozka';
 import { cMapUrl, iccUrl, MIN_ZNAKU_STRANY, standardFontDataUrl, textPdf, wasmUrl } from './pdf';
 import {
   formatPrilohy,

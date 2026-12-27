@@ -5,8 +5,8 @@ import { vytvorApi } from '../src/lib/api/aplikace';
 import { MAX_VELIKOST_NAHRAVKY_B } from '../src/lib/podani/limity';
 import type { VysledekPodani } from '../src/lib/podani/zpracovani';
 
-const ADRESA = 'https://nezavisli-prisovice.cz/ucho/api';
-const PUVOD = 'https://nezavisli-prisovice.cz';
+const ADRESA = 'https://prisovice.drbik.cz/api';
+const PUVOD = 'https://prisovice.drbik.cz';
 
 function sestavit(moznosti: Parameters<typeof vytvorFalesneAi>[0] = {}, limitUpravyMs?: number) {
   const { ai, volani, upravy } = vytvorFalesneAi(moznosti);
@@ -299,7 +299,7 @@ describe('lokální vývoj', () => {
   it('povolí localhost bez limiteru', async () => {
     const { ai } = vytvorFalesneAi();
     const api = vytvorApi({ ai, vyvoj: true, log: vi.fn() });
-    const odpoved = await api.fetch(new Request('http://localhost:4321/ucho/api/vzkaz/hlas', {
+    const odpoved = await api.fetch(new Request('http://localhost:4321/api/vzkaz/hlas', {
       method: 'POST',
       headers: { 'content-type': 'audio/webm', origin: 'http://localhost:4321' },
       body: new Uint8Array([1]),

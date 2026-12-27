@@ -3,7 +3,7 @@ import { ChybaPodani } from './chyby';
 // Stejná ochrana jako analytický endpoint webu Nezávislých (docs/oblasti-a-web.md).
 export function jePuvodPovolen(request: Request, vyvoj = false) {
   const url = new URL(request.url);
-  const hostitele = vyvoj ? ['localhost', '127.0.0.1'] : ['nezavisli-prisovice.cz'];
+  const hostitele = vyvoj ? ['localhost', '127.0.0.1'] : ['prisovice.drbik.cz'];
   // Zkouška z telefonu přes Wi-Fi: při vývoji i adresa počítače v místní síti.
   const mistniSit = vyvoj && /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(url.hostname);
   return (hostitele.includes(url.hostname) || mistniSit)

@@ -74,7 +74,7 @@ const STAVY_CASTI = {
 const TYP_PRUBEHU = 'application/x-ndjson';
 const ODPOVED_LIMIT = 'Během chvilky přišlo moc požadavků. Počkejte prosím minutu a zkuste to znovu.';
 // Odkaz smí vést jen na zdroje indexu, i kdyby server vrátil něco jiného.
-const POVOLENY_ZDROJ = /^https:\/\/(?:prisovice\.cz|nezavisli-prisovice\.cz)\//;
+const POVOLENY_ZDROJ = /^https:\/\/(?:prisovice\.cz|nezavisli-prisovice\.cz|prisovice\.drbik\.cz\/tlampac)\//;
 
 function prvek<T extends HTMLElement>(selektor: string, koren: ParentNode = document) {
   const nalezeny = koren.querySelector<T>(selektor);
@@ -125,6 +125,7 @@ const mikrofon = prvek<HTMLButtonElement>('[data-nahrat]');
 const ikonaMikrofonu = prvek('[data-mikrofon-ikona]');
 const popisMikrofonu = prvek('[data-mikrofon-popis]');
 const paprsky = prvek('[data-styly]');
+const jmenoHlasu = prvek('[data-hlas]');
 const puvodniIkona = ikonaMikrofonu.firstElementChild!.cloneNode(true);
 const stavStylu = prvek('[data-styl-stav]', panel);
 // Uložení do feedu a opakovaný dotaz (13. 11. 2026).
@@ -259,6 +260,7 @@ function nastavitStyl(novy: KlicStylu) {
     tlacitko.setAttribute('aria-pressed', String(tlacitko.dataset.styl === novy));
   }
   popisMikrofonu.textContent = POPISY_TLACITKA[novy];
+  jmenoHlasu.textContent = JMENA_STYLU[novy];
   mikrofon.classList.toggle('mikrofon--postava', novy !== 'spisovne');
   const ikona = novy === 'spisovne' ? puvodniIkona.cloneNode(true) : paprsky.querySelector(`[data-styl="${novy}"] svg`)?.cloneNode(true);
   if (ikona instanceof SVGElement) {

@@ -1,15 +1,19 @@
-import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { SLOZKA_DAT } from './nastaveni';
+import { SLOZKA_DAT } from './slozka';
+import { formatPrilohy, sha1 } from './prilohy';
 import type { TypPolozky } from './wordpress';
+
+export { formatPrilohy, mesicNahrani, sha1, type FormatPrilohy } from './prilohy';
 
 export interface StavStazeni {
   html: Record<string, { typ: TypPolozky; lastmod: string | null; soubor: string; stazeno: string }>;
   // Přiložené soubory: PDF a od 10. 11. 2026 i Word a ODT. Klíč „pdf“ zůstal kvůli uloženým datům.
   pdf: Record<string, { soubor: string; stazeno: string; velikostB: number }>;
   karty: { stazeno: string; etag?: string | null } | null;
+  // Hlavní stránka prisovice.cz (15. 11. 2026). Mění se bez změny data v sitemapě, proto se stahuje při každém běhu.
+  uvod?: { stazeno: string; otisk: string } | null;
   // Tlampač a podklady webu Nezávislých (rozšíření z 10. 11. 2026). Otisk je sha1 stažené podoby.
   nezavisli?: { soubory: Record<string, { soubor: string; stazeno: string; otisk: string }> };
   // Obrázky pozvánek a plakátů v aktualitách a na úřední desce pro OCR (rozšíření z 13. 11. 2026).
@@ -26,7 +30,7 @@ export type StavPolozky =
 export interface ZaznamSeznamu {
   url: string;
   // „pdf“ je přiložený soubor, tedy PDF, Word nebo ODT. „nezavisli“ je Tlampač nebo soubor podkladů webu Nezávislých.
-  typ: TypPolozky | 'pdf' | 'karty' | 'nezavisli' | 'obrazek';
+  typ: TypPolozky | 'pdf' | 'karty' | 'nezavisli' | 'obrazek' | 'uvod';
   stav: StavPolozky;
   duvod?: string;
   nazev?: string;
@@ -35,19 +39,6 @@ export interface ZaznamSeznamu {
 }
 
 export const souborStavu = () => path.join(SLOZKA_DAT, 'stav.json');
-
-export const sha1 = (text: string) => createHash('sha1').update(text).digest('hex');
-
-// Přílohy, ze kterých index bere text. Word a ODT přibyly 10. 11. 2026 se souhlasem Tomáše.
-// Excel, zip a další formáty se nestahují.
-export type FormatPrilohy = 'pdf' | 'word';
-
-export function formatPrilohy(url: string): FormatPrilohy | null {
-  const cesta = new URL(url).pathname;
-  if (/\.pdf$/i.test(cesta)) return 'pdf';
-  if (/\.(?:docx?|odt)$/i.test(cesta)) return 'word';
-  return null;
-}
 
 // Kam se příloha uloží: PDF do pdf/, Word a ODT do word/ s původní příponou.
 export function souborPrilohy(url: string) {
@@ -75,10 +66,4 @@ export async function ulozitJson(soubor: string, data: unknown) {
   const docasny = `${soubor}.tmp`;
   await fs.writeFile(docasny, JSON.stringify(data, null, 1), 'utf8');
   await fs.rename(docasny, soubor);
-}
-
-// Měsíc nahrání z adresy WordPressu /wp-content/uploads/RRRR/MM/.
-export function mesicNahrani(url: string) {
-  const shoda = /\/wp-content\/uploads\/(\d{4})\/(\d{2})\//.exec(url);
-  return shoda ? `${shoda[1]}-${shoda[2]}` : null;
 }

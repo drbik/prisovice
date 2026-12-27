@@ -71,10 +71,12 @@ export function rozebratClanek(html: string, adresa: string): Clanek | null {
   const obsah = clanek.querySelector('.art-postcontent');
   const dokumenty: OdkazNaDokument[] = [];
   const videne = new Set<string>();
-  for (const odkaz of obsah?.querySelectorAll('a[href]') ?? []) {
+  // Některá PDF obec nevkládá odkazem, ale do prohlížeče v rámu: viewer.php?file=<adresa PDF>.
+  for (const odkaz of obsah?.querySelectorAll('a[href], iframe[src]') ?? []) {
     let url: URL;
     try {
-      url = new URL(odkaz.getAttribute('href') ?? '', adresa);
+      url = new URL(odkaz.getAttribute('href') ?? odkaz.getAttribute('src') ?? '', adresa);
+      if (odkaz.tagName === 'IFRAME' && url.searchParams.has('file')) url = new URL(url.searchParams.get('file')!, adresa);
     } catch {
       continue;
     }

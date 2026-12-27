@@ -13,7 +13,7 @@ import { skrytVzkaz } from '../src/lib/vzkazy/temata';
 import type { TemaFeedu } from '../src/lib/vzkazy/typy';
 import { naBajty, vytvorPametoveUloziste, zBajtu } from '../src/lib/vzkazy/uloziste';
 
-const PUVOD = 'https://nezavisli-prisovice.cz';
+const PUVOD = 'https://prisovice.drbik.cz';
 const KLIC = 'testovaci-klic';
 const DOTAZ = 'Do kolika má ve čtvrtek otevřeno lékárna na zdravotním středisku?';
 
@@ -40,7 +40,7 @@ function sestavit(moznosti: Parameters<typeof vytvorFalesneAi>[0] = {}) {
 }
 
 function zadost(cesta: string, telo: unknown, hlavicky: Record<string, string> = {}) {
-  return new Request(`${PUVOD}/ucho/api${cesta}`, {
+  return new Request(`${PUVOD}/api${cesta}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: PUVOD, 'cf-connecting-ip': '192.0.2.1', ...hlavicky },
     body: JSON.stringify(telo),

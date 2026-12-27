@@ -40,9 +40,23 @@ interface RadekUseku {
   nadrazeny_url: string | null;
 }
 
-// D1 má limit na počet vázaných hodnot v jednom příkazu, proto po dávkách.
-const DAVKA_D1 = 50;
-const DAVKA_VEKTORU = 200;
+interface RadekDokumentu {
+  id: string;
+  url: string;
+  nazev: string;
+  web: WebZdroje;
+  typ: TypDokumentu;
+  zverejneno: string | null;
+  zmeneno: string | null;
+  mesic_nahrani: string | null;
+  otisk: string;
+  stazeno: string;
+  nadrazeny_url: string | null;
+}
+
+const SLOUPCE_DOKUMENTU = ['url', 'nazev', 'web', 'typ', 'zverejneno', 'zmeneno', 'mesicNahrani', 'otisk', 'stazeno', 'nadrazenyUrl'] as const;
+const DAVKA_EMBEDDINGU = 50;
+const DAVKA_MAZANI = 500;
 
 function poDavkach<T>(polozky: T[], velikost: number) {
   const davky: T[][] = [];
@@ -113,32 +127,74 @@ export function vytvorIndexCloudflare(db: VazbaD1, vektory: VazbaVectorize): Ind
       return (await index.nacistUseky(results.map((r) => r.id))).sort((a, b) => a.poradi - b.poradi);
     },
 
-    async smazatVse() {
-      // Citace je zatím prázdná (F-77), jinak by mazání dokumentů zastavila vazba na ně.
-      await db.batch([db.prepare('DELETE FROM usek'), db.prepare('DELETE FROM zdrojovy_dokument')]);
+    async nacistDokument(id) {
+      const { results: [d] } = await db.prepare('SELECT * FROM zdrojovy_dokument WHERE id = ?1').bind(id).all<RadekDokumentu>();
+      if (!d) return null;
+      const { results } = await db
+        .prepare('SELECT id, dokument_id AS dokumentId, poradi, strana, hlavicka, text FROM usek WHERE dokument_id = ?1 ORDER BY poradi')
+        .bind(id)
+        .all<Usek>();
+      return {
+        dokument: {
+          id: d.id, url: d.url, nazev: d.nazev, web: d.web, typ: d.typ, zverejneno: d.zverejneno, zmeneno: d.zmeneno,
+          mesicNahrani: d.mesic_nahrani, otisk: d.otisk, stazeno: d.stazeno, nadrazenyUrl: d.nadrazeny_url,
+        },
+        useky: results,
+      };
     },
 
-    async nahratDokumenty(dokumenty: ZdrojovyDokument[]) {
-      for (const davka of poDavkach(dokumenty, DAVKA_D1)) {
-        await db.batch(davka.map((d) => db
-          .prepare(`INSERT INTO zdrojovy_dokument (id, url, nazev, web, typ, zverejneno, zmeneno, mesic_nahrani, otisk, stazeno, nadrazeny_url)
-            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`)
-          .bind(d.id, d.url, d.nazev, d.web, d.typ, d.zverejneno, d.zmeneno, d.mesicNahrani, d.otisk, d.stazeno, d.nadrazenyUrl)));
+    async vymenitDokument(dokument, useky, spocitatVektory) {
+      const stary = await index.nacistDokument(dokument.id);
+      const stare = new Map(stary?.useky.map((u) => [u.id, u]));
+      const zmenene = useky.filter((u) => {
+        const puvodni = stare.get(u.id);
+        return !puvodni || puvodni.text !== u.text || puvodni.hlavicka !== u.hlavicka || puvodni.strana !== u.strana;
+      });
+      const nove = new Set(useky.map((u) => u.id));
+      const zanikle = [...stare.keys()].filter((id) => !nove.has(id));
+      const stejnyDokument = stary && SLOUPCE_DOKUMENTU.every((s) => s === 'stazeno' || stary.dokument[s] === dokument[s]);
+      if (stejnyDokument && !zmenene.length && !zanikle.length) return null;
+
+      // 1. Vektory předem. Vektor úseku, který v D1 ještě není, hledání přeskočí, takže případný pád v této chvíli nevadí
+      //    a opakování spočítá všechno znovu.
+      for (const davka of poDavkach(zmenene, DAVKA_EMBEDDINGU)) {
+        const hodnoty = await spocitatVektory(davka);
+        await vektory.upsert(davka.map((u, i) => ({ id: u.id, values: hodnoty[i] })));
       }
+      // 2. Dokument i všechny jeho úseky v jedné transakci (batch je v D1 transakce).
+      await db.batch([
+        db.prepare(`INSERT INTO zdrojovy_dokument (id, url, nazev, web, typ, zverejneno, zmeneno, mesic_nahrani, otisk, stazeno, nadrazeny_url)
+            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
+            ON CONFLICT (id) DO UPDATE SET nazev = ?3, web = ?4, typ = ?5, zverejneno = ?6, zmeneno = ?7, mesic_nahrani = ?8, otisk = ?9, stazeno = ?10, nadrazeny_url = ?11`)
+          .bind(dokument.id, dokument.url, dokument.nazev, dokument.web, dokument.typ, dokument.zverejneno, dokument.zmeneno,
+            dokument.mesicNahrani, dokument.otisk, dokument.stazeno, dokument.nadrazenyUrl),
+        ...zmenene.map((u) => (stare.has(u.id)
+          ? db.prepare('UPDATE usek SET strana = ?2, hlavicka = ?3, text = ?4 WHERE id = ?1').bind(u.id, u.strana, u.hlavicka, u.text)
+          : db.prepare('INSERT INTO usek (id, dokument_id, poradi, strana, hlavicka, text) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
+            .bind(u.id, u.dokumentId, u.poradi, u.strana, u.hlavicka, u.text))),
+        db.prepare('INSERT OR IGNORE INTO vektor_ke_smazani (id) SELECT value FROM json_each(?1)').bind(JSON.stringify(zanikle)),
+        db.prepare('DELETE FROM usek WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(zanikle)),
+      ]);
+      return zmenene.length;
     },
 
-    async nahratUseky(useky: Usek[]) {
-      for (const davka of poDavkach(useky, DAVKA_D1)) {
-        await db.batch(davka.map((u) => db
-          .prepare('INSERT INTO usek (id, dokument_id, poradi, strana, hlavicka, text) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
-          .bind(u.id, u.dokumentId, u.poradi, u.strana, u.hlavicka, u.text)));
-      }
+    async smazatDokument(id) {
+      await db.batch([
+        db.prepare('INSERT OR IGNORE INTO vektor_ke_smazani (id) SELECT id FROM usek WHERE dokument_id = ?1').bind(id),
+        db.prepare('DELETE FROM usek WHERE dokument_id = ?1').bind(id),
+        db.prepare('DELETE FROM zdrojovy_dokument WHERE id = ?1').bind(id),
+      ]);
     },
 
-    async nahratVektory(seznam) {
-      for (const davka of poDavkach(seznam, DAVKA_VEKTORU)) {
-        await vektory.upsert(davka.map((v) => ({ id: v.id, values: v.hodnoty })));
+    async uklidit() {
+      // Úsek se stejným číslem mohl mezitím znovu vzniknout, jeho vektor zůstává.
+      await db.prepare('DELETE FROM vektor_ke_smazani WHERE id IN (SELECT id FROM usek)').run();
+      const { results } = await db.prepare('SELECT id FROM vektor_ke_smazani').all<{ id: string }>();
+      for (const davka of poDavkach(results.map((r) => r.id), DAVKA_MAZANI)) {
+        await vektory.deleteByIds(davka);
+        await db.prepare('DELETE FROM vektor_ke_smazani WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(davka)).run();
       }
+      return results.length;
     },
 
     async spocitat() {

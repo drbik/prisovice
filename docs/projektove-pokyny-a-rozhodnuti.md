@@ -27,6 +27,7 @@ Cloudová session k nim nemá přístup. V lokální session je zpřístupni jen
 - `docs/test-zarizeni.md` – výsledky testů na zařízeních a co zbývá ověřit.
 - `docs/zadani-krok-8.md` – zadání kroku 8 (index webu a odpověď s citací) pro samostatnou session, včetně pravidla, kdy je hotový.
 - `docs/index-zdroju.md` – co index zdrojů obsahuje, jak se stahuje, zpracuje a nahraje.
+- `docs/hlidani-webu.md` – automatické hlídání webu obce v Cloudflare, nasazení, zadržené položky a příkazy správce.
 - `docs/typove-otazky.md` – sada typových otázek kroku 8 (strojově v `tests/data/typove-otazky.json`).
 - `docs/vyhodnoceni-odpovedi.md` – výsledky běhů vyhodnocení odpovědí nad typovými otázkami.
 - `docs/navrh-alternativni-mluvci.md` – alternativní mluvčí: jak převyprávění funguje, pojistky a výsledky zkoušky se skutečnou AI.
@@ -44,7 +45,7 @@ Cesty jsou relativní ke složce `WEB_Prisovice`. Podrobná mapa je v `docs/obla
 - **Název:** na webu „Nezávislí pro Příšovice“, na hlasovacím lístku „Rozumná cesta“, kandidátka č. 2. Nikdy netvrď, že se kandidátka jmenuje Nezávislí pro Příšovice. Zdroj: `src/content/akce-prisovice-timeline.md`, upřesnění z 1. 10. 2026.
 - **Fakta o projektech:** faktický master je `src/content/akce-prisovice-timeline.md`, publikované karty jsou v `src/content/projects/`. Timeline obsahuje i neveřejné záměry a neověřené údaje (TBD), proto do ucha přebírej jen to, co je v publikované kartě.
 - **Oblasti:** oblast se s kartou projektu páruje stabilním `slug` (např. `dostupne-bydleni`). Název karty se může změnit, slug ne.
-- **Vzhled:** barvy a písma podle webu (`DESIGN_SPEC.md`, styly v `src/pages/index.astro`).
+- **Vzhled:** Vlastní vzhled „Kyber“, schválně úplně jiný než web Nezávislých (Tomáš 26. 12. 2026). Tmavý podklad, neon podle stránky, písma Oxanium a IBM Plex Sans. Barvy jsou proměnné v `src/styly/zaklad.css`. Stránky Ucho, Tlampač a Kukátko zůstávají v každém případě vedle sebe, rolují se do strany a jsou jasně oddělené.
 - **Hlas textů:** `SIMPLE_COPY_PROMPT.md` je politický hlas karet webu. Odpovědi ucha jsou věcné, s citací a upozorněním, že nejde o úřední vyjádření obce. Výjimkou je převyprávění alternativním mluvčím (rozhodnutí z 13. 11. 2026).
 - **Hlavičky:** `src/lib/security-headers.ts` a `public/_headers` musí souhlasit, hlídá to `npm run test:security`. Mění se jen v projektu webu.
 - **Nasazení:** ucho má vlastní Worker pro cestu `/ucho`. Do Workeru webu `prisovice-nezavisli` se nikdy nenasazuje. Web se nasazuje jen v jeho projektu a jen na výslovný pokyn.
@@ -159,12 +160,12 @@ Cesty jsou relativní ke složce `WEB_Prisovice`. Podrobná mapa je v `docs/obla
 2. Přihlášení a odpovědi přes Telegram.
 3. Přepis řeči, AI úprava do spisovné češtiny, potvrzení textu autorem.
 4. Hledání podobných témat: připojit se, poddotaz, nebo nové téma.
-5. Odpověď z webu prisovice.cz s odkazem na zdroj; index se aktualizuje ručně.
+5. Odpověď z webu prisovice.cz s odkazem na zdroj; index aktualizuje [hlídání webu](hlidani-webu.md) každé dvě hodiny od 6 do 22 sám.
 6. Bez odpovědi ze zdroje převezme dotaz správce.
 7. Veřejný seznam témat a odpovědí, hlasování palcem.
 8. Jednoduchá administrace: fronta podle skóre a odpověď.
 
-Do MVP nepatří e-mail, GDPR souhlasy a moderace, zakrytí osobních údajů, ověření pobytu ani pravidelný index. Nerozšiřuj MVP bez souhlasu.
+Do MVP nepatří e-mail, GDPR souhlasy a moderace, zakrytí osobních údajů, ověření pobytu ani pravidelný index. Výjimka schválená 26. 12. 2026: [hlídání webu obce](hlidani-webu.md) v Cloudflare a zprávy správci do Telegramu. Nerozšiřuj MVP bez souhlasu.
 
 ## Otevřené otázky
 

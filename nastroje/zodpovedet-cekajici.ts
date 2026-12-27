@@ -14,7 +14,7 @@ import { vytvorIndexCloudflare } from '../src/lib/odpovedi/cloudflare';
 import type { VysledekOdpovedi } from '../src/lib/odpovedi/odpoved';
 import type { OdpovedVzkazu } from '../src/lib/vzkazy/typy';
 import { pripojitCloudflare } from './index/cloudflare';
-import { SLOZKA_DAT } from './index/nastaveni';
+import { SLOZKA_DAT } from './index/slozka';
 import { ulozitJson } from './index/spolecne';
 
 const ukazky = JSON.parse(await fs.readFile('src/lib/temata/ukazky.json', 'utf8')) as {

@@ -7,8 +7,7 @@ import { join } from 'node:path';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://nezavisli-prisovice.cz',
-  base: '/ucho',
+  site: 'https://prisovice.drbik.cz',
   output: 'server',
   // Ucho session nepoužívá. Bez tohohle by adaptér při nasazení založil úložiště KV.
   session: false,

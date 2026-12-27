@@ -8,7 +8,7 @@ import path from 'node:path';
 import { normalizovat } from '../../src/lib/odpovedi/overeni';
 import type { Usek, ZdrojovyDokument } from '../../src/lib/odpovedi/typy';
 import { UKAZKOVA_TEMATA } from '../../src/lib/temata/temata';
-import { SLOZKA_DAT } from './nastaveni';
+import { SLOZKA_DAT } from './slozka';
 import { nacistJson } from './spolecne';
 
 const dokumenty = await nacistJson<ZdrojovyDokument[]>(path.join(SLOZKA_DAT, 'dokumenty.json'), []);

@@ -18,7 +18,7 @@ import { najitNoveOtazky, noveTema, temaZUkazky, zajistitTema } from '../src/lib
 import type { UlozisteVzkazu } from '../src/lib/vzkazy/typy';
 import { vytvorPametoveUloziste } from '../src/lib/vzkazy/uloziste';
 import { pripojitCloudflare } from './index/cloudflare';
-import { SLOZKA_DAT } from './index/nastaveni';
+import { SLOZKA_DAT } from './index/slozka';
 import { nacistJson, ulozitJson } from './index/spolecne';
 
 type Vztah = 'totez' | 'poddotaz' | 'doplneni' | 'jine';

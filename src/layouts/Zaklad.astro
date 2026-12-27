@@ -20,16 +20,16 @@ const { titulek, popis } = Astro.props;
     <meta name="description" content={popis} />
     <!-- Zkušební provoz: stránka nepatří do vyhledávačů. -->
     <meta name="robots" content="noindex" />
-    <!-- Ikona je na stejné doméně a patří webu Nezávislých. -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- Aplikace na ploše telefonu (PWA, 13. 11. 2026): manifest pro Android, ikona a název pro iPhone. -->
     <link rel="manifest" href={`${zaklad}manifest.webmanifest`} />
-    <meta name="theme-color" content="#236b60" />
+    <meta name="theme-color" content="#08080b" />
+    <script is:inline src="/vzhled.js"></script>
     <link rel="apple-touch-icon" href={ikona180.src} />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Ucho" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <title>{titulek}</title>
   </head>
   <body>

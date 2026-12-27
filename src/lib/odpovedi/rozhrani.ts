@@ -17,11 +17,14 @@ export interface IndexZdroju {
   nejnovejsiZapis?(organ: OrganObce, pocetUseku: number): Promise<NalezenyUsek[]>;
 }
 
-// Zápis používá jen ruční skript indexu (8.5), Worker index jen čte.
+// Zápis používá hlídání webu (src/hlidac) a ruční nahrání indexu (nastroje/index/nahrat.ts). Stránka index jen čte.
 export interface ZapisIndexu {
-  smazatVse(): Promise<void>;
-  nahratDokumenty(dokumenty: ZdrojovyDokument[]): Promise<void>;
-  nahratUseky(useky: Usek[]): Promise<void>;
-  nahratVektory(vektory: { id: string; hodnoty: number[] }[]): Promise<void>;
+  // Vymění dokument a jeho úseky najednou. Do té doby index vrací starou podobu, nikdy ne prázdno. `spocitatVektory`
+  // dostane jen nové a změněné úseky. Vrací jejich počet, null znamená, že se nic nezměnilo.
+  vymenitDokument(dokument: ZdrojovyDokument, useky: Usek[], spocitatVektory: (useky: Usek[]) => Promise<number[][]>): Promise<number | null>;
+  smazatDokument(id: string): Promise<void>;
+  // Smaže z Vectorize vektory úseků, které už v indexu nejsou.
+  uklidit(): Promise<number>;
+  nacistDokument(id: string): Promise<{ dokument: ZdrojovyDokument; useky: Usek[] } | null>;
   spocitat(): Promise<{ dokumentu: number; useku: number; vektoru: number | null }>;
 }

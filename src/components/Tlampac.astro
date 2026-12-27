@@ -1,0 +1,58 @@
+---
+// Tlampač přenesený z webu Nezávislých (Tomáš 26. 12. 2026). Nové příspěvky patří do src/content/tlampac.
+// Nejnovější zpráva je nahoře, celé texty jsou v rozbalovacích kartách. Mapu Tomáš nechtěl (26. 12. 2026).
+import type { MarkdownInstance } from 'astro';
+import Kresba from './Kresba.astro';
+
+type Hlavicka = { title: string; date: string; project?: string };
+const soubory = import.meta.glob<MarkdownInstance<Hlavicka>>('../content/tlampac/*.md', { eager: true });
+const datumCesky = new Intl.DateTimeFormat('cs-CZ', { dateStyle: 'long', timeZone: 'UTC' });
+const prispevky = Object.entries(soubory).map(([cesta, soubor]) => {
+  const id = cesta.split('/').pop()!.replace(/\.md$/, '');
+  const { title, date, project } = soubor.frontmatter;
+  return { id, title, date, datum: datumCesky.format(new Date(date)), project, soubor, Content: soubor.Content };
+}).sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+
+const [nejnovejsi] = prispevky;
+// Nadpis je dvoubarevný: druhá půlka slov má barvu stránky.
+const slova = nejnovejsi?.title.split(' ') ?? [];
+const pulka = Math.ceil(slova.length / 2);
+const perex = nejnovejsi?.soubor.rawContent().trim().split(/\r?\n\s*\r?\n/)[0].replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '');
+---
+
+<div class="stranka tlampac" data-tlampac>
+  <h1 class="jen-ctecka">Tlampač: zprávy o projektech a dění v Příšovicích</h1>
+  {nejnovejsi ? (
+    <div class="uvod">
+      <div class="uvod__text">
+        <p class="uvod__datum"><time datetime={nejnovejsi.date}>{nejnovejsi.datum}</time></p>
+        <h2 class="uvod__nadpis">{slova.slice(0, pulka).join(' ')} <span>{slova.slice(pulka).join(' ')}</span></h2>
+        <p class="uvod__popis">{perex}</p>
+        <a class="hlavni" href={`#prispevek-${nejnovejsi.id}`}>Přečíst zprávu</a>
+      </div>
+      <Kresba druh="tlampac" />
+    </div>
+  ) : <p>Příspěvky tu přibudou po zveřejnění.</p>}
+
+  <h2>Všechny zprávy</h2>
+  <div class="tlampac__zpravy">
+    {prispevky.map(({ id, title, date, datum, project, Content }) => (
+      <article class="svit" id={`prispevek-${id}`} aria-labelledby={`titulek-${id}`}>
+        <details>
+          <summary>
+            <time datetime={date}>{datum}</time>
+            <h3 id={`titulek-${id}`}>{title}</h3>
+          </summary>
+          <div class="tlampac__text"><Content /></div>
+          <p class="tlampac__odkazy">
+            {project && <a href={`https://nezavisli-prisovice.cz/#${project}`}>Karta projektu</a>}
+            <a href={`#prispevek-${id}`} aria-label={`Odkaz na příspěvek ${title}`}>Odkaz na příspěvek</a>
+          </p>
+        </details>
+      </article>
+    ))}
+  </div>
+  <footer class="paticka"><p>Do Tlampače píší <a href="https://nezavisli-prisovice.cz/">Nezávislí pro Příšovice</a>.</p></footer>
+</div>
+
+<script src="../skripty/tlampac.ts"></script>

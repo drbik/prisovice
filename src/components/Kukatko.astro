@@ -1,0 +1,31 @@
+---
+// Kukátko (Tomáš 26. 12. 2026): seznam novinek po dnech, jako seznam změn u softwaru.
+// Položky se donačítají z /api/kukatko, až je stránka vidět.
+import Kresba from './Kresba.astro';
+---
+
+<div class="stranka kukatko" data-kukatko>
+  <div class="uvod uvod--nizky">
+    <div class="uvod__text">
+      <h1>Co přibylo <span>na webu obce</span></h1>
+      <p class="uvod__popis">Neoficiální přehled po dnech, i se zprávami z Tlampače. Shrnutí pod názvy píše jazykový model a může se mýlit, rozhoduje originál.</p>
+    </div>
+    <Kresba druh="kukatko" />
+  </div>
+  <form class="kukatko__filtry" role="search">
+    <input type="search" name="hledat" placeholder="Hledat v novinkách" aria-label="Hledat v novinkách" maxlength="100" />
+    <select name="typ" aria-label="Typ"><option value="">Všechny typy</option></select>
+    <select name="obdobi" aria-label="Období">
+      <option value="">Celé období</option>
+      <option value="30">Posledních 30 dní</option>
+      <option value="90">Poslední 3 měsíce</option>
+    </select>
+    <label><input type="checkbox" name="tlampac" checked /> I Tlampač</label>
+  </form>
+  <p class="kukatko__stav" role="status"></p>
+  <div class="kukatko__dny"></div>
+  <button type="button" class="tlacitko tlacitko--druhe kukatko__dalsi" hidden>Načíst další</button>
+  <noscript><p>Seznam novinek potřebuje zapnutý JavaScript.</p></noscript>
+</div>
+
+<script src="../skripty/kukatko.ts"></script>

@@ -9,13 +9,13 @@ import {
   MAX_OBRAZKU_CLANKU,
   OKNO_OD,
   OKNO_OD_MESIC,
-  SLOZKA_DAT,
   VYPISOVE_STRANKY,
   WEB_EOBEC,
   WEB_NEZAVISLYCH,
   WEB_OBCE,
   jeRizeniSoukromeOsoby,
 } from './nastaveni';
+import { SLOZKA_DAT } from './slozka';
 import { precistDeskuEobec } from './eobec';
 import { odkazyPodkladu } from './nezavisli';
 import { precistRobots, vytvorStahovac } from './sit';
@@ -289,6 +289,34 @@ for (const [url, rodic] of obrazky) {
   pocty.stazeno += 1;
 }
 
+// 5c. Hlavní stránka prisovice.cz (15. 11. 2026): plakáty s pozvánkami na akce a nejnovější oznámení. Mění se bez změny
+// data v sitemapě, proto se stahuje při každém běhu (jeden požadavek). Pozvánky odkazují na aktuality stažené výše.
+{
+  const adresa = `${WEB_OBCE}/`;
+  const zaznam: ZaznamSeznamu = { url: adresa, typ: 'uvod', stav: 'stazeno' };
+  seznam.push(zaznam);
+  if (!jePovoleno(adresa)) {
+    zaznam.stav = 'robots';
+  } else {
+    const vysledek = await stahovac.stahnout(adresa);
+    if (vysledek.status !== 200) {
+      zaznam.stav = 'chyba';
+      zaznam.duvod = `HTTP ${vysledek.status}`;
+    } else {
+      const html = dekodovat(vysledek.bajty);
+      const otisk = sha1(html);
+      if (stav.uvod?.otisk === otisk && existsSync(path.join(SLOZKA_DAT, 'uvod.html'))) {
+        zaznam.stav = 'beze-zmeny';
+        pocty.bezeZmeny += 1;
+      } else {
+        await fs.writeFile(path.join(SLOZKA_DAT, 'uvod.html'), html, 'utf8');
+        stav.uvod = { stazeno: ted(), otisk };
+        pocty.stazeno += 1;
+      }
+    }
+  }
+}
+
 // 6. Karty projektů z ostrého webu Nezávislých. Soubory projektu webu slouží jen ke kontrole.
 {
   const zaznam: ZaznamSeznamu = { url: `${WEB_NEZAVISLYCH}/`, typ: 'karty', stav: 'stazeno' };
@@ -316,7 +344,7 @@ for (const [url, rodic] of obrazky) {
   }
   const karty = precistKarty(await fs.readFile(path.join(SLOZKA_DAT, 'karty.html'), 'utf8'));
   zaznam.duvod = `${karty.length} karet`;
-  const projektWebu = process.env.UCHO_WEB_PROJEKT ?? 'C:/Users/tomas/OneDrive/06_CODEX/WEB_Prisovice';
+  const projektWebu = process.env.UCHO_WEB_PROJEKT ?? 'C:/Users/tomas/Projekty/WEB_Prisovice';
   const slozkaKaret = path.join(projektWebu, 'src', 'content', 'projects');
   if (existsSync(slozkaKaret)) {
     // Soubory mají v názvu pořadí (26-budoucnost-…), stabilní klíč karty je slug ve frontmatteru. Jen se čtou.

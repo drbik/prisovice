@@ -2,6 +2,15 @@
 
 // Vazby popisují vlastní rozhraní. Typy Workers by se tloukly s typy prohlížeče v src/skripty.
 declare module 'cloudflare:workers' {
+  // Jen to, co z Workflows používá hlídání webu (src/hlidac/worker.ts).
+  export interface KrokWorkflow {
+    do<T>(nazev: string, nastaveni: { retries: { limit: number; delay: string; backoff?: 'constant' | 'linear' | 'exponential' }; timeout: string }, prace: () => Promise<T>): Promise<T>;
+  }
+  export abstract class WorkflowEntrypoint<Vazby> {
+    constructor(ctx: unknown, env: Vazby);
+    protected env: Vazby;
+    abstract run(udalost: { instanceId: string; timestamp: Date }, krok: KrokWorkflow): Promise<unknown>;
+  }
   export const env: {
     AI: import('./lib/ai/cloudflare').VazbaAi;
     PODANI_RATE_LIMITER: import('./lib/podani/ochrana').Limiter;
@@ -15,3 +24,6 @@ declare module 'cloudflare:workers' {
     KLIC_PODPISU?: string;
   };
 }
+
+// pdfjs nemá typy pro soubor, který jinak běží jako samostatné vlákno.
+declare module 'pdfjs-dist/legacy/build/pdf.worker.mjs';

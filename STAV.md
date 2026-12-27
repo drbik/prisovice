@@ -5,9 +5,9 @@
 Projekt webu **prisovice.drbik.cz**, vlastního webu Tomáše o Příšovicích. Má tři stránky: Ucho (`/`), Tlampač (`/tlampac/`) a Kukátko (`/kukatko/`). Od webu Nezávislých má být úplně oddělený, pravidla jsou v [AGENTS.md](AGENTS.md).
 
 - **Hlavní větev** je `ccr-0bd17529-03aszn`. Od 27. 12. 2026 je v ní sloučený nový vzhled, Kukátko i hlídač. Další práce i nasazení webu a hlídače vychází z ní.
-- **Web** (Worker `prisovicke-ucho`) běží ve verzi ff677592 se vzhledem Kyber.
+- **Web** (Worker `prisovicke-ucho`) běží ve verzi ef004ffb se vzhledem Kyber.
 - **[Hlídání webu obce](docs/hlidani-webu.md)** (Worker `prisovicke-ucho-hlidac`) běží každé dvě hodiny od 6 do 22, verze 1a888295. Zprávy správci chodí do Telegramu (@PrisoviceBot).
-- **Zbývá:** ověřit první skutečnou novinku se shrnutím. Na Tomášův pokyn odstranit z webu zmínky o Nezávislých jako provozovateli a autorech Tlampače, rozhodnout o 24 kartách Nezávislých v indexu, o `noindex` a o názvu „Příšovické ucho“ v titulku a v aplikaci na ploše.
+- **Zbývá:** ověřit první skutečnou novinku se shrnutím. Tomáš má rozhodnout o 24 kartách Nezávislých v indexu, o třech odkazech na jejich web v příspěvcích Tlampače a o `noindex`.
 - Podklad zadání indexu je v [docs/zadani-krok-8.md](docs/zadani-krok-8.md) a sled zkoušek v [plánu MVP](docs/plan-mvp.md).
 
 **Návrat k původnímu vzhledu:** původní vzhled je pod značkou `vzhled-puvodni` (kód 4f2abb6, verze bd54caf2-078d-4e84-b9b3-a304911b48ed).
@@ -22,7 +22,7 @@ Projekt webu **prisovice.drbik.cz**, vlastního webu Tomáše o Příšovicích.
 
 ## Deník
 
-- 27. 12. 2026 · Claude: na pokyn Tomáše připravena oprava názvu a provozovatele na větvi `claude/nazev-a-provozovatel`, necommitnuto a **nenasazeno**. Název a provozovatel jsou v `src/lib/web.ts`. Jméno „Tomáš Drbohlav“ je návrh, podobu má Tomáš potvrdit. 338 testů, `astro check` a build bez chyb, náhled ověřen na počítači i na šířce telefonu. Beze změny zůstaly odkazy na web Nezávislých v příspěvcích Tlampače a označení zdrojů u odpovědí.
+- 27. 12. 2026 · Claude: na pokyn Tomáše nasazen web (verze ef004ffb-5024-4a06-a63f-9ebda123d829, kód f988d04), bez migrace. **Těsně předtím běžela ff677592-7bf0-4d6a-93d6-c2136bb242d3**, návrat: `npx wrangler rollback ff677592-7bf0-4d6a-93d6-c2136bb242d3`. Web se jmenuje prisovice.drbik.cz a jako provozovatel i autor Tlampače je uveden Tomáš Drbohlav (obojí v `src/lib/web.ts`). Z příspěvku o volbách odstraněno poděkování. 338 testů, `astro check` a build bez chyb, tři stránky ověřeny na ostré adrese.
 
 - 27. 12. 2026 · Claude: na pokyn Tomáše sloučeno do hlavní větve: nový vzhled (`claude/novy-vzhled`, s Kukátkem) a hlídač (`claude/hlidani-webu`). Web se v dokumentech jmenuje prisovice.drbik.cz, „Ucho“ je jen jedna ze tří stránek. Tomáš rozhodl, že web je jeho vlastní projekt, úplně oddělený od Nezávislých. Nic nenasazeno. Ověřeno: 338 testů, `astro check` a build bez chyb, zkušební sestavení hlídače, kontrola 20 ukázek. Odesláno na GitHub. Živá verze PRD v Claude Docs opravená není.
 

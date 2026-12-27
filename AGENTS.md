@@ -14,7 +14,7 @@ Před prací otevři [STAV.md](STAV.md) a zkontroluj pracovní strom.
 
 - prisovice.drbik.cz je Tomášův vlastní projekt a má být úplně oddělený od webu nezavisli-prisovice.cz. Ten zůstává jen jako jednoduchá informativní stránka, která pomohla kandidátům ve volbách, a drží se funkční.
 - Toto rozhodnutí má přednost před staršími místy v README, PRD, `docs/` a v podkladech, která web popisují jako nadstavbu webu Nezávislých, uvádějí je jako provozovatele, přebírají jejich vzhled nebo počítají s adresou `/ucho`.
-- Nové vazby na web Nezávislých nepřidávej. Dosavadní (texty o provozovateli a autorech Tlampače, odkazy, 24 karet projektů v indexu) odstraňuj až na Tomášův pokyn.
+- Nové vazby na web Nezávislých nepřidávej. Dosavadní (odkazy v příspěvcích Tlampače, 24 karet projektů v indexu a jejich označení u odpovědí) odstraňuj až na Tomášův pokyn.
 
 ## Větve a nasazení
 

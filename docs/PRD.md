@@ -497,7 +497,7 @@ Rozhodnuté otázky jsou zaškrtnuté. Testování MVP žádná z otevřených o
 
 ## Zdroje
 
-Kompletní seznam zdrojů je v [rešerši hotových řešení](https://github.com/drbik/prisovicke-ucho/blob/main/docs/research-hlasove-podnety.md) z 17. 10. 2026. Tento PRD vychází hlavně z těchto:
+Kompletní seznam zdrojů je v [rešerši hotových řešení](https://github.com/drbik/prisovice/blob/main/docs/research-hlasove-podnety.md) z 17. 10. 2026. Tento PRD vychází hlavně z těchto:
 
 | Zdroj | K čemu poslouží |
 | --- | --- |

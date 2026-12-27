@@ -6,7 +6,7 @@ Projekt webu **prisovice.drbik.cz**, živého a aktivního webu o Příšovicíc
 - **Tlampač** (`/tlampac/`) přináší zprávy o dění v obci. Příspěvky jsou v `src/content/tlampac/`.
 - **Kukátko** (`/kukatko/`) ukazuje novinky z webu obce, které sbírá hlídač.
 
-Web se jmenuje prisovice.drbik.cz. „Ucho“ je jen název jedné stránky, ne celého webu. Názvy složky, repozitáře a Workerů (`prisovicke-ucho`) jsou technické, zůstávají z doby, kdy web měl jen Ucho. Starší dokumenty v `docs/` někdy píší „ucho“ i o celém webu.
+Web se jmenuje prisovice.drbik.cz. „Ucho“ je jen název jedné stránky, ne celého webu. Repozitář na GitHubu je `drbik/prisovice`. Názvy místní složky a Workerů (`prisovicke-ucho`) jsou technické, zůstávají z doby, kdy web měl jen Ucho. Starší dokumenty v `docs/` někdy píší „ucho“ i o celém webu.
 
 Před prací otevři [STAV.md](STAV.md) a zkontroluj pracovní strom.
 

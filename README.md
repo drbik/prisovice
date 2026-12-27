@@ -6,7 +6,7 @@
 - **Tlampač** (`/tlampac/`): zprávy o dění v obci, soubory v `src/content/tlampac/`.
 - **Kukátko** (`/kukatko/`): novinky z webu obce, které sbírá [hlídač](docs/hlidani-webu.md).
 
-Složka, repozitář a Workery se jmenují `prisovicke-ucho` z doby, kdy web měl jen Ucho. Starší dokumenty proto někdy píší „ucho“ i o celém webu.
+Repozitář na GitHubu je `drbik/prisovice`. Místní složka a Workery se jmenují `prisovicke-ucho` z doby, kdy web měl jen Ucho. Starší dokumenty proto někdy píší „ucho“ i o celém webu.
 
 Zkušební provoz běží na https://prisovice.drbik.cz (adresa od 26. 12. 2026). Ucho přepíše a upraví vzkaz, na dotaz odpoví z webu obce s citací a potvrzené vzkazy ukazuje ve feedu. Jde přidat na plochu telefonu jako aplikace. Přihlášení, Telegram, fronta správce a hlasování zatím nejsou. Co je hotové a co zbývá, je v plánu MVP.
 
